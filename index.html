@@ -1,1116 +1,897 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>PATRA — Pasuruan Trail Run Community</title>
-  <meta name="description" content="Komunitas Lari Lintas Alam Pasuruan — Jelajahi jalur Bromo, Arjuno, Welirang, dan Penanggungan bersama PATRA." />
-
-  <!-- Fonts: Anton, Inter, JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Leaflet Maps (OpenTopoMap / Dark Tile) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-  <!-- Supabase JS v2 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PATRA — Pasuruan Trail Run | Run Wilder. Climb Higher.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            patra: {
+              bg: '#F4F4F2',
+              card: '#FFFFFF',
+              dark: '#141517',
+              orange: '#F96316',
+              orangeHover: '#EA580C',
+              muted: '#6E7175',
+              border: '#E5E5E2'
+            }
+          }
+        }
+      }
+    }
+  </script>
 
   <style>
-    :root {
-      --bg-primary: #0a0b09;
-      --bg-card: #111310;
-      --bg-elevated: #181b16;
-      --border: #252a22;
-      --text-main: #f3f5f1;
-      --text-muted: #9aa395;
-      --accent: #76ff03;
-      --accent-2: #aeea00;
-      --accent-dim: rgba(118, 255, 3, 0.12);
-      --danger: #ff5252;
-      --font-display: 'Anton', sans-serif;
-      --font-sans: 'Inter', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-      --radius: 12px;
+    body {
+      background-color: #F4F4F2;
+      color: #141517;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg-primary); color: var(--text-main); font-family: var(--font-sans); }
-    body { overflow-x: hidden; line-height: 1.6; }
-
-    /* Scroll Progress Bar */
-    #scroll-progress {
-      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      z-index: 1200; transition: width 0.1s linear;
+    .topo-subtle {
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 60 C 30 30, 90 30, 120 60 C 90 90, 30 90, 0 60 Z' fill='none' stroke='%23141517' stroke-opacity='0.03' stroke-width='1'/%3E%3C/svg%3E");
     }
 
-    /* Typography Helpers */
-    .font-display { font-family: var(--font-display); letter-spacing: 0.04em; text-transform: uppercase; }
-    .font-mono { font-family: var(--font-mono); }
-    .accent { color: var(--accent); }
-
-    /* Navbar */
-    header.navbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
-      background: rgba(10, 11, 9, 0.85); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 1240px; margin: 0 auto; padding: 14px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-main);
-    }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 8px;
-      background: var(--accent); color: #0a0b09;
-      display: grid; place-items: center; font-family: var(--font-display); font-size: 1.3rem;
-    }
-    .brand-text span { display: block; line-height: 1.1; }
-    .brand-text .title { font-family: var(--font-display); font-size: 1.35rem; letter-spacing: 1px; }
-    .brand-text .sub { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
-
-    nav.nav-links { display: flex; align-items: center; gap: 22px; }
-    nav.nav-links a {
-      color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 500;
-      transition: color 0.2s;
-    }
-    nav.nav-links a:hover { color: var(--accent); }
-
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
-      cursor: pointer; border: 1px solid transparent; transition: all 0.2s; text-decoration: none;
-    }
-    .btn-primary { background: var(--accent); color: #0a0b09; }
-    .btn-primary:hover { background: var(--accent-2); transform: translateY(-1px); }
-    .btn-outline { background: transparent; border-color: var(--border); color: var(--text-main); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-    .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
-
-    .cart-trigger { position: relative; }
-    .cart-count {
-      position: absolute; top: -6px; right: -6px;
-      background: var(--accent); color: #0a0b09; font-family: var(--font-mono);
-      font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px;
-      border-radius: 99px; display: grid; place-items: center; padding: 0 4px;
+    .giant-wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.78;
+      user-select: none;
     }
 
-    .hamburger { display: none; background: none; border: 1px solid var(--border); color: var(--text-main); padding: 8px; border-radius: 8px; cursor: pointer; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F4F4F2; }
+    ::-webkit-scrollbar-thumb { background: #D1D1CE; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F96316; }
 
-    /* Mobile Drawer */
-    .mobile-drawer {
-      display: none; position: fixed; inset: 65px 0 0 0; background: rgba(10, 11, 9, 0.98);
-      z-index: 999; padding: 24px; flex-direction: column; gap: 18px;
+    .bento-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
-    .mobile-drawer.open { display: flex; }
-    .mobile-drawer a {
-      color: var(--text-main); text-decoration: none; font-family: var(--font-display);
-      font-size: 1.6rem; letter-spacing: 1px; border-bottom: 1px solid var(--border); padding-bottom: 10px;
-    }
-
-    /* Sections */
-    section { padding: 84px 20px; max-width: 1240px; margin: 0 auto; }
-    .section-head { margin-bottom: 36px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-    .section-tag {
-      font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent);
-      text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; display: block;
-    }
-    .section-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; }
-
-    /* Hero */
-    .hero-wrap {
-      position: relative; min-height: 92vh; display: flex; align-items: center;
-      background:
-        radial-gradient(circle at 75% 25%, rgba(118, 255, 3, 0.14), transparent 45%),
-        linear-gradient(180deg, rgba(10,11,9,0.55) 0%, rgba(10,11,9,0.92) 85%, #0a0b09 100%),
-        url('https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
-      border-bottom: 1px solid var(--border);
-    }
-    .hero-content { max-width: 1240px; margin: 0 auto; padding: 120px 20px 60px; width: 100%; }
-    .hero-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--accent-dim); border: 1px solid rgba(118, 255, 3, 0.35);
-      color: var(--accent); padding: 6px 14px; border-radius: 99px;
-      font-family: var(--font-mono); font-size: 0.78rem; margin-bottom: 20px;
-    }
-    .hero-title {
-      font-family: var(--font-display); font-size: clamp(3.2rem, 8vw, 6.2rem);
-      line-height: 0.96; max-width: 850px; margin-bottom: 20px;
-    }
-    .hero-desc { color: var(--text-muted); max-width: 580px; font-size: 1.05rem; margin-bottom: 30px; }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
-    .hero-stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 16px; max-width: 720px; padding-top: 24px; border-top: 1px solid var(--border);
-    }
-    .stat-item .num { font-family: var(--font-display); font-size: 2.1rem; color: var(--accent); line-height: 1; }
-    .stat-item .lbl { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
-
-    /* Cards & Grids */
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 22px; transition: border-color 0.2s, transform 0.2s;
-    }
-    .card:hover { border-color: rgba(118, 255, 3, 0.45); transform: translateY(-2px); }
-
-    /* Timeline */
-    .timeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-    .tl-year { font-family: var(--font-display); font-size: 2rem; color: var(--accent); }
-    .tl-title { font-weight: 700; margin: 6px 0; font-size: 1.05rem; }
-    .tl-desc { color: var(--text-muted); font-size: 0.9rem; }
-
-    /* Events */
-    .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 6px;
-      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
-      background: var(--accent-dim); color: var(--accent);
-    }
-    .badge.collab { background: rgba(255, 193, 7, 0.14); color: #ffd54f; }
-    .event-meta {
-      display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0;
-      font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);
-    }
-
-    /* Map & GPX Elevation Analyzer */
-    .gpx-workspace {
-      display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px;
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
-    }
-    #trail-map { width: 100%; height: 420px; border-radius: 10px; background: #141713; z-index: 1; }
-    .gpx-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
-    .gpx-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .metric-box { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
-    .metric-box .k { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
-    .metric-box .v { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
-    #elevation-canvas { width: 100%; height: 150px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; }
-    .file-drop {
-      border: 1px dashed var(--border); border-radius: 8px; padding: 12px;
-      text-align: center; font-size: 0.82rem; color: var(--text-muted); cursor: pointer;
-    }
-    .file-drop:hover { border-color: var(--accent); color: var(--text-main); }
-
-    /* Docs Gallery */
-    .doc-card { position: relative; overflow: hidden; border-radius: var(--radius); border: 1px solid var(--border); aspect-ratio: 4/3; cursor: pointer; }
-    .doc-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s; }
-    .doc-card:hover img { transform: scale(1.06); }
-    .doc-overlay {
-      position: absolute; inset: auto 0 0 0; padding: 16px;
-      background: linear-gradient(transparent, rgba(10,11,9,0.92));
-    }
-
-    /* Merchandise */
-    .merch-img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; background: var(--bg-elevated); margin-bottom: 14px; }
-    .size-pills { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
-    .size-pill {
-      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
-      font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; background: var(--bg-elevated); color: var(--text-main);
-    }
-    .size-pill.active { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
-
-    /* Members */
-    .member-card { display: flex; align-items: center; gap: 14px; }
-    .avatar {
-      width: 46px; height: 46px; border-radius: 50%; background: var(--accent-dim);
-      border: 1px solid var(--accent); color: var(--accent); font-family: var(--font-display);
-      display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0;
-    }
-
-    /* Modals & Drawers */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
-      z-index: 1500; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
-      max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px;
-    }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; font-family: var(--font-mono); }
-    .form-control {
-      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--bg-elevated); color: var(--text-main); font-family: var(--font-sans); font-size: 0.9rem;
-    }
-    .form-control:focus { outline: none; border-color: var(--accent); }
-
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted);
-      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem;
-    }
-    .tab-btn.active { border-color: var(--accent); color: var(--accent); }
-
-    footer {
-      border-top: 1px solid var(--border); padding: 40px 20px; text-align: center;
-      color: var(--text-muted); font-size: 0.85rem;
-    }
-
-    @media (max-width: 900px) {
-      nav.nav-links { display: none; }
-      .hamburger { display: inline-flex; }
-      .gpx-workspace { grid-template-columns: 1fr; }
-      #trail-map { height: 320px; }
+    .bento-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 35px -15px rgba(20, 21, 23, 0.08);
     }
   </style>
 </head>
-<body>
-  <div id="scroll-progress"></div>
+<body class="topo-subtle antialiased selection:bg-patra-orange selection:text-white">
 
-  <!-- NAVBAR -->
-  <header class="navbar">
-    <div class="nav-inner">
-      <a href="#top" class="brand">
-        <div class="brand-badge">P</div>
-        <div class="brand-text">
-          <span class="title">PATRA</span>
-          <span class="sub">PASURUAN TRAIL RUN</span>
-        </div>
-      </a>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-[#F4F4F2]/90 backdrop-blur-md border-b border-patra-border/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-4 sm:gap-6">
+        <a href="#top" onclick="switchView('home')" class="flex items-center gap-2.5 group">
+          <img src="Logo patra.png" alt="Logo PATRA" onerror="this.style.display='none'" class="h-8 w-8 object-contain rounded-lg bg-patra-dark p-1">
+          <span class="font-extrabold text-lg sm:text-xl tracking-tight text-patra-dark">PATRA CLUB</span>
+        </a>
+        <span class="hidden md:inline-block h-5 w-[1px] bg-patra-border"></span>
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-patra-muted">
+          <a href="#trails" onclick="switchView('home')" class="hover:text-patra-dark transition">Trails & GPX</a>
+          <a href="#community" onclick="switchView('home')" class="hover:text-patra-dark transition">Community</a>
+          <a href="#events" onclick="switchView('home')" class="hover:text-patra-dark transition">Events</a>
+          <a href="#merch" onclick="switchView('home')" class="hover:text-patra-dark transition">Merch</a>
+          <button onclick="openOrgModal()" class="hover:text-patra-dark transition">Pengurus</button>
+          <button onclick="switchView('admin')" class="hover:text-patra-orange transition">Admin</button>
+        </nav>
+      </div>
 
-      <nav class="nav-links">
-        <a href="#sejarah">Sejarah</a>
-        <a href="#events">Event & Race</a>
-        <a href="#peta-gpx">Peta GPX</a>
-        <a href="#dokumentasi">Dokumentasi</a>
-        <a href="#merch">Merch</a>
-        <a href="#anggota">Anggota</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="btn btn-outline btn-sm cart-trigger" onclick="openModal('cart-modal')">
-          🛒 <span class="cart-count" id="cart-count">0</span>
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-2.5">
+        <span id="db-status-dot" title="Status Sinkronisasi Database" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        
+        <button onclick="openCartModal()" class="relative p-2.5 rounded-full bg-white border border-patra-border hover:border-patra-dark transition" title="Keranjang Merch">
+          <svg class="w-4 h-4 text-patra-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-patra-orange text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
-        <button class="btn btn-outline btn-sm" id="admin-nav-btn" onclick="openModal('admin-modal')">Admin</button>
-        <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+
+        <button onclick="openJoinModal()" class="inline-flex items-center gap-2 bg-patra-orange hover:bg-patra-orangeHover text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full transition shadow-sm">
+          <span>Join the trail</span>
+          <span class="text-base leading-none">→</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <div class="mobile-drawer" id="mobile-drawer">
-    <a href="#sejarah" onclick="toggleMobileNav()">Sejarah</a>
-    <a href="#events" onclick="toggleMobileNav()">Event & Race</a>
-    <a href="#peta-gpx" onclick="toggleMobileNav()">Peta & GPX</a>
-    <a href="#dokumentasi" onclick="toggleMobileNav()">Dokumentasi</a>
-    <a href="#merch" onclick="toggleMobileNav()">Merchandise</a>
-    <a href="#anggota" onclick="toggleMobileNav()">Anggota</a>
-  </div>
+  <!-- MAIN CONTAINER -->
+  <main id="main-home" class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-16 space-y-5 sm:space-y-6">
 
-  <!-- HERO -->
-  <div class="hero-wrap" id="top">
-    <div class="hero-content">
-      <div class="hero-pill">● PASURUAN — JAWA TIMUR • BROMO • ARJUNO • WELIRANG</div>
-      <h1 class="hero-title">LARI MENEMBUS BATAS <span class="accent">ALAM PASURUAN</span></h1>
-      <p class="hero-desc">
-        Komunitas pelari lintas alam Pasuruan. Dari jalur vulkanik Tosari–Bromo hingga punggungan terjal Arjuno–Welirang, kami berlatih, berbagi rute GPX, dan tumbuh bersama.
-      </p>
-      <div class="hero-cta">
-        <a href="#events" class="btn btn-primary">Lihat Jadwal Race</a>
-        <a href="#peta-gpx" class="btn btn-outline">Eksplorasi Rute GPX</a>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-item"><div class="num" id="stat-members">120+</div><div class="lbl">PELARI AKTIF</div></div>
-        <div class="stat-item"><div class="num">3.339M</div><div class="lbl">PUNCAK TERTINGGI</div></div>
-        <div class="stat-item"><div class="num" id="stat-events">18+</div><div class="lbl">EVENT & COLLAB</div></div>
-        <div class="stat-item"><div class="num">100%</div><div class="lbl">LEAVE NO TRACE</div></div>
-      </div>
-    </div>
-  </div>
+    <!-- 1. HERO SECTION (Editorial Big Wordmark + Trail Photography) -->
+    <section id="top" class="relative rounded-[28px] sm:rounded-[36px] overflow-hidden bg-patra-dark min-h-[430px] sm:min-h-[540px] flex flex-col justify-between p-6 sm:p-12 shadow-sm">
+      <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1600&q=80" 
+           alt="Pasuruan Trail Run Ridge" 
+           class="absolute inset-0 w-full h-full object-cover object-center opacity-80 scale-105 transition-transform duration-1000">
+      
+      <div class="absolute inset-0 bg-gradient-to-r from-[#111916]/85 via-[#111916]/45 to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#111916]/75 via-transparent to-black/25"></div>
 
-  <!-- SEJARAH -->
-  <section id="sejarah">
-    <div class="section-head">
-      <div>
-        <span class="section-tag">// 01. JEJAK LANGKAH</span>
-        <h2 class="section-title">SEJARAH PATRA</h2>
+      <!-- Top Left Editorial Copy -->
+      <div class="relative z-10 max-w-lg pt-2 sm:pt-4">
+        <div class="inline-flex items-center gap-2 mb-4">
+          <span class="w-2.5 h-2.5 rounded-full bg-patra-orange"></span>
+          <span class="text-[11px] sm:text-xs font-bold tracking-[0.14em] uppercase text-white/90">PASURUAN TRAIL RUN • EST. 2021</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-[1.03] mb-4">
+          Run wilder.<br>Climb higher.
+        </h1>
+        <p class="text-sm sm:text-base text-white/80 max-w-sm leading-relaxed mb-7">
+          Jalur pegunungan Bromo–Arjuno, latihan elevasi terukur, dan komunitas pelari trail paling solid di Pasuruan.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="#trails" class="inline-flex items-center gap-2.5 bg-patra-orange hover:bg-patra-orangeHover text-white text-sm font-semibold px-6 py-3 rounded-full transition">
+            <span>Explore GPX routes</span>
+            <span>→</span>
+          </a>
+          <button onclick="openOrgModal()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-sm font-medium px-5 py-3 rounded-full border border-white/20 transition">
+            <span>Struktur Pengurus</span>
+          </button>
+        </div>
       </div>
-    </div>
-    <div class="timeline">
-      <div class="card">
-        <div class="tl-year">2021</div>
-        <div class="tl-title">Lari Pagi Kaki Penanggungan</div>
-        <p class="tl-desc">Berawal dari sekelompok pelari jalan raya Pasuruan yang mulai menjajal jalur makadam dan hutan pinus di lereng Gunung Penanggungan & Baung.</p>
-      </div>
-      <div class="card">
-        <div class="tl-year">2022</div>
-        <div class="tl-title">Deklarasi Pasuruan Trail Run</div>
-        <p class="tl-desc">Resmi memakai nama PATRA sebagai wadah latihan rutin lintas alam akhir pekan dan edukasi keselamatan gunung bagi pelari pemula.</p>
-      </div>
-      <div class="card">
-        <div class="tl-year">2024</div>
-        <div class="tl-title">Ekspedisi Arjuno & Bromo</div>
-        <p class="tl-desc">Membuka pemetaan rute GPX resmi di jalur Tretes–Arjuno, Nongkojajar, dan lautan pasir Bromo serta berkolaborasi dengan komunitas trail Jawa Timur.</p>
-      </div>
-      <div class="card">
-        <div class="tl-year">2026</div>
-        <div class="tl-title">PATRA Race Series & Digital Hub</div>
-        <p class="tl-desc">Meluncurkan seri latihan berjenjang dan pusat data rute GPX terbuka untuk mendukung ekosistem sport tourism Pasuruan.</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- EVENTS & RACE SERIES -->
-  <section id="events">
-    <div class="section-head">
-      <div>
-        <span class="section-tag">// 02. KALENDER LARI</span>
-        <h2 class="section-title">EVENT COLLABS & RACE SERIES</h2>
+      <!-- Giant Bottom Wordmark ("PATRA") -->
+      <div class="relative z-10 mt-10 sm:mt-14 -mb-8 sm:-mb-14 pointer-events-none">
+        <div class="giant-wordmark text-[21vw] sm:text-[168px] lg:text-[210px] text-white tracking-tighter text-center sm:text-left">
+          PATRA
+        </div>
       </div>
-      <div id="db-status" class="font-mono" style="font-size:0.75rem; color:var(--text-muted);">Memuat data...</div>
-    </div>
-    <div class="grid-3" id="events-grid"></div>
-  </section>
+    </section>
 
-  <!-- PETA & ELEVASI GPX -->
-  <section id="peta-gpx">
-    <div class="section-head">
-      <div>
-        <span class="section-tag">// 03. NAVIGASI & TOPOGRAFI</span>
-        <h2 class="section-title">PETA JALUR & PROFIL ELEVASI GPX</h2>
-      </div>
-      <select id="preset-route-select" class="form-control" style="max-width:280px;" onchange="loadSelectedRoute(this.value)">
-        <option value="default">Rute Default: Tretes – Kokopan Trail (14K)</option>
-      </select>
-    </div>
+    <!-- 2. BENTO ROW 1: CHOOSE YOUR NEXT TRAIL (Trail Categories & GPX) -->
+    <section id="trails" class="bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 border border-patra-border/60 shadow-xs">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-4 flex flex-col justify-between py-1">
+          <div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-patra-orange mt-3 shrink-0"></span>
+              <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.1] text-patra-dark">
+                Choose your<br>next trail.
+              </h2>
+            </div>
+            <p class="text-sm text-patra-muted mt-3 pl-5">
+              Unduh file GPX resmi lintasan latihan PATRA lengkap dengan profil elevasi dan titik *water station*.
+            </p>
+          </div>
 
-    <div class="gpx-workspace">
-      <div id="trail-map"></div>
-      <div class="gpx-panel">
-        <div>
-          <div style="font-weight:700; font-size:1.05rem; margin-bottom:4px;" id="route-name">Tretes – Kokopan Trail Loop</div>
-          <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted); margin-bottom:14px;" id="route-loc">Prigen, Kab. Pasuruan</div>
-          <div class="gpx-metrics">
-            <div class="metric-box"><div class="k">JARAK TOTAL</div><div class="v" id="m-dist">0.0 km</div></div>
-            <div class="metric-box"><div class="k">ELEVATION GAIN</div><div class="v" id="m-gain">+0 m</div></div>
-            <div class="metric-box"><div class="k">ELEVASI MAX</div><div class="v" id="m-max">0 mdpl</div></div>
-            <div class="metric-box"><div class="k">ESTIMASI WAKTU</div><div class="v" id="m-time">0j 0m</div></div>
+          <div class="flex items-center gap-2.5 mt-6 pl-5">
+            <button onclick="filterTrails('all')" class="w-10 h-10 rounded-full bg-patra-orange text-white flex items-center justify-center text-xs font-bold shadow-xs transition">ALL</button>
+            <button onclick="filterTrails('short')" class="w-10 h-10 rounded-full bg-[#F4F4F2] hover:bg-patra-dark hover:text-white text-patra-dark flex items-center justify-center text-xs font-bold transition">14K</button>
+            <button onclick="filterTrails('mid')" class="w-10 h-10 rounded-full bg-[#F4F4F2] hover:bg-patra-dark hover:text-white text-patra-dark flex items-center justify-center text-xs font-bold transition">25K</button>
+            <button onclick="filterTrails('ultra')" class="w-10 h-10 rounded-full bg-[#F4F4F2] hover:bg-patra-dark hover:text-white text-patra-dark flex items-center justify-center text-xs font-bold transition">52K</button>
+            <button onclick="openGpxModal()" class="ml-auto text-xs font-bold text-patra-orange hover:underline">Lihat semua GPX →</button>
           </div>
         </div>
 
-        <div>
-          <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-muted); margin-bottom:6px;">PROFIL ELEVASI JALUR</div>
-          <canvas id="elevation-canvas" width="460" height="150"></canvas>
+        <div id="trail-cards-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div data-cat="short" onclick="downloadGPX('Tosari_Bromo_Ridge_14K.gpx', '14.2 KM', '+840 m')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden min-h-[240px] sm:min-h-[265px] bg-patra-dark flex flex-col justify-between p-5">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" alt="Tosari Ridge" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-[11px] font-bold text-white">14.2 KM • +840m</span>
+              <span class="w-8 h-8 rounded-full bg-white text-patra-dark flex items-center justify-center text-sm font-bold group-hover:bg-patra-orange group-hover:text-white transition">↗</span>
+            </div>
+            <div class="relative z-10">
+              <h3 class="text-xl font-extrabold text-white leading-tight">Tosari Ridge</h3>
+              <p class="text-xs text-white/80 mt-1">Single track kabut & punggungan Bromo.</p>
+            </div>
+          </div>
+
+          <div data-cat="mid" onclick="downloadGPX('Tretes_Welirang_25K.gpx', '25.0 KM', '+1,620 m')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden min-h-[240px] sm:min-h-[265px] bg-patra-dark flex flex-col justify-between p-5">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="Arjuno Welirang" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-[11px] font-bold text-white">25.0 KM • +1,620m</span>
+              <span class="w-8 h-8 rounded-full bg-white text-patra-dark flex items-center justify-center text-sm font-bold group-hover:bg-patra-orange group-hover:text-white transition">↗</span>
+            </div>
+            <div class="relative z-10">
+              <h3 class="text-xl font-extrabold text-white leading-tight">Arjuno Ascent</h3>
+              <p class="text-xs text-white/80 mt-1">Tanjakan teknikal batu & hutan pinus Tretes.</p>
+            </div>
+          </div>
+
+          <div data-cat="ultra" onclick="downloadGPX('Pasuruan_Ultra_Traverse_52K.gpx', '52.4 KM', '+3,150 m')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden min-h-[240px] sm:min-h-[265px] bg-patra-dark flex flex-col justify-between p-5">
+            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80" alt="Ultra Traverse" class="absolute inset-0 w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
+            <div class="relative z-10 flex justify-between items-center">
+              <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md text-[11px] font-bold text-white">52.4 KM • +3,150m</span>
+              <span class="w-8 h-8 rounded-full bg-white text-patra-dark flex items-center justify-center text-sm font-bold group-hover:bg-patra-orange group-hover:text-white transition">↗</span>
+            </div>
+            <div class="relative z-10">
+              <h3 class="text-xl font-extrabold text-white leading-tight">Ultra Traverse</h3>
+              <p class="text-xs text-white/80 mt-1">Lintas kaldera & persiapan ITRA points.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BENTO ROW 2: TRACK EVERY CLIMB + DARK COMMUNITY CARD -->
+    <section id="community" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+      <div class="lg:col-span-6 bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 border border-patra-border/60 flex flex-col justify-between">
+        <div class="flex items-center gap-2.5 mb-6">
+          <span class="w-2.5 h-2.5 rounded-full bg-patra-orange"></span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-patra-dark">Track every climb.</h2>
         </div>
 
-        <label class="file-drop">
-          📂 Klik untuk unggah file <strong>.GPX</strong> Anda sendiri (analisis instan di browser)
-          <input type="file" id="gpx-upload" accept=".gpx" style="display:none;" />
-        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-5 space-y-2">
+            <button onclick="updateStatWidget('3,420 m', 'WEEKLY ELEVATION GAIN', '+18% dari minggu lalu')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#F4F4F2] font-bold text-xs text-patra-dark text-left transition">
+              <span class="text-patra-orange">⛰️</span> Elevation Gain
+            </button>
+            <button onclick="updateStatWidget('68.5 km', 'WEEKLY TRAIL DISTANCE', '4 sesi lari lintas alam')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl hover:bg-[#F4F4F2] font-semibold text-xs text-patra-muted text-left transition">
+              <span>🏃</span> Distance
+            </button>
+            <button onclick="updateStatWidget('148 Runners', 'ACTIVE PATRA MEMBERS', 'Tersinkronisasi Strava Club')" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl hover:bg-[#F4F4F2] font-semibold text-xs text-patra-muted text-left transition">
+              <span>🏅</span> Strava Club
+            </button>
+            <button onclick="openGalleryModal()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl hover:bg-[#F4F4F2] font-semibold text-xs text-patra-muted text-left transition">
+              <span>📸</span> Dokumentasi
+            </button>
+          </div>
+
+          <div class="sm:col-span-7 bg-[#FAF9F7] border border-patra-border/80 rounded-2xl p-5 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-7 h-7 rounded-full bg-orange-100 text-patra-orange flex items-center justify-center text-xs font-bold">▲</span>
+              <span id="stat-sub" class="text-[11px] font-medium text-patra-muted">+18% dari minggu lalu</span>
+            </div>
+            <div id="stat-value" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-patra-dark">3,420 m</div>
+            <div id="stat-label" class="text-[10px] font-bold tracking-wider uppercase text-patra-muted mt-1">WEEKLY ELEVATION GAIN</div>
+            
+            <svg viewBox="0 0 240 65" class="w-full h-14 mt-4 overflow-visible">
+              <defs>
+                <linearGradient id="orangeGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F96316" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#F96316" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,55 Q30,45 55,48 T110,25 T170,32 T240,8 L240,65 L0,65 Z" fill="url(#orangeGrad)"/>
+              <path d="M0,55 Q30,45 55,48 T110,25 T170,32 T240,8" fill="none" stroke="#F96316" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="240" cy="8" r="4" fill="#F96316"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-patra-dark rounded-[28px] sm:rounded-[32px] overflow-hidden grid grid-cols-1 sm:grid-cols-12 text-white">
+        <div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-patra-orange mt-2.5 shrink-0"></span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.15]">
+                Training, elevation and community—together.
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-white/70 mt-4 leading-relaxed pl-5">
+              Latihan rutin akhir pekan di lereng Bromo & Arjuno, sesi *strength & recovery*, serta kolaborasi *race* lintas daerah.
+            </p>
+          </div>
+
+          <div class="mt-6 pl-5 flex flex-wrap items-center gap-3">
+            <button onclick="openJoinModal()" class="inline-flex items-center gap-2 bg-patra-orange hover:bg-patra-orangeHover text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full transition">
+              <span>Join the club</span>
+              <span>→</span>
+            </button>
+            <button onclick="openOrgModal()" class="text-xs font-semibold text-white/80 hover:text-white underline">
+              Pengurus PATRA
+            </button>
+          </div>
+        </div>
+
+        <div class="sm:col-span-5 relative min-h-[210px]">
+          <img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=700&q=80" alt="PATRA Runners" class="absolute inset-0 w-full h-full object-cover">
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BENTO ROW 3: EVENTS & COLLABS (Synced with Supabase) -->
+    <section id="events" class="bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 border border-patra-border/60">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-4 flex flex-col justify-between h-full">
+          <div class="flex items-start gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-patra-orange mt-3 shrink-0"></span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.1] text-patra-dark">
+              Made for<br>runners who<br>love the ridge.
+            </h2>
+          </div>
+
+          <div class="mt-6 pl-5">
+            <p class="text-xs sm:text-sm text-patra-muted mb-5">
+              Agenda lari bersama, *trail camp*, dan kolaborasi *event* resmi PATRA sepanjang tahun.
+            </p>
+            <div class="flex items-center gap-2.5">
+              <button onclick="openHistoryModal()" class="px-4 py-2 rounded-full border border-patra-border hover:border-patra-dark text-xs font-bold text-patra-dark transition">Profil PATRA</button>
+              <button onclick="openJoinModal()" class="px-4 py-2 rounded-full bg-patra-orange hover:bg-patra-orangeHover text-white text-xs font-bold transition">Daftar Lari →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Cards Grid -->
+        <div id="events-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Diisi otomatis oleh JavaScript & Supabase -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BENTO ROW 4: TESTIMONIAL + MERCH & GALLERY BANNER -->
+    <section id="merch" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+      <div class="lg:col-span-6 bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-8 border border-patra-border/60 flex flex-col justify-between">
+        <div class="flex items-center gap-2.5 mb-5">
+          <span class="w-2.5 h-2.5 rounded-full bg-patra-orange"></span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-patra-dark">Real miles, shared.</h2>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Member PATRA" class="w-28 h-32 sm:w-32 sm:h-36 rounded-2xl object-cover shrink-0">
+          <div>
+            <div class="text-3xl font-extrabold text-patra-orange leading-none mb-2">“</div>
+            <p id="quote-text" class="text-xs sm:text-sm text-patra-dark font-medium leading-relaxed">
+              Dulu lari 10K di aspal saja sudah ngos-ngosan. Sejak gabung latihan rutin PATRA di Tretes dan Tosari, finish 50K ultra gunung terasa jauh lebih terukur dan menyenangkan.
+            </p>
+            <div class="flex items-center justify-between mt-4">
+              <span id="quote-author" class="text-xs font-bold text-patra-muted">— Bagus Santoso, Ultra Finisher</span>
+              <div class="flex gap-1.5">
+                <button onclick="setQuote(0)" class="w-2.5 h-2.5 rounded-full bg-patra-orange"></button>
+                <button onclick="setQuote(1)" class="w-2.5 h-2.5 rounded-full bg-patra-border hover:bg-patra-orange"></button>
+                <button onclick="setQuote(2)" class="w-2.5 h-2.5 rounded-full bg-patra-border hover:bg-patra-orange"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 relative rounded-[28px] sm:rounded-[32px] overflow-hidden bg-[#26332D] min-h-[250px] p-6 sm:p-8 flex flex-col justify-between text-white">
+        <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=80" alt="PATRA Gear" class="absolute inset-0 w-full h-full object-cover opacity-55">
+        <div class="absolute inset-0 bg-gradient-to-r from-[#18221D]/90 via-[#18221D]/60 to-transparent"></div>
+
+        <div class="relative z-10 max-w-sm">
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Official PATRA gear & trail archive.
+          </h2>
+          <p class="text-xs sm:text-sm text-white/80 mt-2">
+            Jersey teknis, trucker cap, dan galeri dokumentasi ekspedisi anggota.
+          </p>
+        </div>
+
+        <div class="relative z-10 flex flex-wrap gap-2 mt-6">
+          <button onclick="openMerchModal()" class="px-3.5 py-2 rounded-full bg-white text-patra-dark text-xs font-bold hover:bg-patra-orange hover:text-white transition">
+            ✓ Order Merch
+          </button>
+          <button onclick="openGalleryModal()" class="px-3.5 py-2 rounded-full bg-white text-patra-dark text-xs font-bold hover:bg-patra-orange hover:text-white transition">
+            ✓ Dokumentasi Foto
+          </button>
+          <button onclick="openGpxModal()" class="px-3.5 py-2 rounded-full bg-white text-patra-dark text-xs font-bold hover:bg-patra-orange hover:text-white transition">
+            ✓ GPX Library
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ADMIN VIEW (Synced with Supabase) -->
+  <section id="main-admin" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white rounded-[28px] p-6 sm:p-8 border border-patra-border">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-patra-orange">PATRA Supabase Dashboard</span>
+          <h2 class="text-2xl font-extrabold text-patra-dark">Kelola Agenda & Konten Website</h2>
+        </div>
+        <button onclick="switchView('home')" class="px-4 py-2 rounded-full bg-patra-dark text-white text-xs font-semibold">← Kembali ke Beranda</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-5 rounded-2xl bg-[#F4F4F2]">
+          <h3 class="font-bold text-sm mb-3">Publikasikan Agenda Event Baru</h3>
+          <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <input id="admin-ev-month" type="text" placeholder="Bulan (misal: JAN)" maxlength="3" class="px-3.5 py-2.5 rounded-xl bg-white border border-patra-border text-xs uppercase">
+            <input id="admin-ev-day" type="text" placeholder="Tgl (misal: 18)" maxlength="2" class="px-3.5 py-2.5 rounded-xl bg-white border border-patra-border text-xs">
+          </div>
+          <input id="admin-ev-title" type="text" placeholder="Nama Event (misal: Penanggungan Night Trail)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-patra-border text-xs mb-2.5">
+          <input id="admin-ev-loc" type="text" placeholder="Lokasi & Jarak (misal: Trawas • 18 KM)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-patra-border text-xs mb-2.5">
+          <textarea id="admin-ev-desc" rows="2" placeholder="Deskripsi singkat acara..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-patra-border text-xs mb-3"></textarea>
+          <button onclick="addCustomEvent()" class="w-full py-2.5 rounded-full bg-patra-orange hover:bg-patra-orangeHover text-white text-xs font-bold transition">Simpan & Sinkronkan</button>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-[#F4F4F2] flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-sm mb-2">Koneksi Database Supabase</h3>
+            <p class="text-xs text-patra-muted leading-relaxed mb-3">
+              Project ID: <code class="bg-white px-1.5 py-0.5 rounded text-patra-dark">nfbngtwqrbaiuqqapqjl</code><br>
+              WhatsApp Admin: <code class="bg-white px-1.5 py-0.5 rounded text-patra-dark">6281334346473</code>
+            </p>
+            <p class="text-[11px] text-patra-muted">
+              Jika tabel <code>patra_events</code> dan <code>patra_gallery</code> tersedia di Supabase, data otomatis tersimpan ke cloud untuk semua pengunjung.
+            </p>
+          </div>
+          <button onclick="resetLocalData()" class="mt-4 w-fit px-4 py-2 rounded-full border border-red-300 text-red-600 text-xs font-semibold hover:bg-red-50">Reset Cache Lokal</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- DOKUMENTASI -->
-  <section id="dokumentasi">
-    <div class="section-head">
-      <div>
-        <span class="section-tag">// 04. LENSA JEJAK</span>
-        <h2 class="section-title">DOKUMENTASI KEGIATAN</h2>
+  <!-- DARK FOOTER BAR -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
+    <div class="bg-patra-dark text-white rounded-[24px] px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <span class="font-extrabold tracking-tight text-base">PATRA CLUB</span>
+        <span class="hidden sm:inline-block h-4 w-[1px] bg-white/20"></span>
+        <div class="flex items-center gap-4 text-xs text-white/70">
+          <a href="#trails" class="hover:text-white">Trails</a>
+          <a href="#community" class="hover:text-white">Community</a>
+          <a href="#events" class="hover:text-white">Events</a>
+          <button onclick="openOrgModal()" class="hover:text-white">Pengurus</button>
+          <button onclick="openMerchModal()" class="hover:text-white">Merch</button>
+        </div>
       </div>
-    </div>
-    <div class="grid-3" id="docs-grid"></div>
-  </section>
 
-  <!-- MERCHANDISE -->
-  <section id="merch">
-    <div class="section-head">
-      <div>
-        <span class="section-tag">// 05. APPAREL RESMI</span>
-        <h2 class="section-title">PATRA MERCHANDISE</h2>
-      </div>
-      <button class="btn btn-outline btn-sm" onclick="openModal('cart-modal')">Buka Keranjang (<span id="cart-count-2">0</span>)</button>
+      <button onclick="openJoinModal()" class="inline-flex items-center gap-2 bg-patra-orange hover:bg-patra-orangeHover text-white text-xs font-semibold px-5 py-2.5 rounded-full transition">
+        <span>Join the trail</span>
+        <span>→</span>
+      </button>
     </div>
-    <div class="grid-3" id="merch-grid"></div>
-  </section>
-
-  <!-- ANGGOTA -->
-  <section id="anggota">
-    <div class="section-head">
-      <div>
-        <span class="section-tag">// 06. SQUAD</span>
-        <h2 class="section-title">DIREKTORI ANGGOTA & PENGURUS</h2>
-      </div>
-    </div>
-    <div class="grid-4" id="members-grid"></div>
-  </section>
-
-  <footer>
-    <div class="font-display" style="font-size:1.4rem; color:var(--text-main); margin-bottom:6px;">PATRA — PASURUAN TRAIL RUN</div>
-    <p>Pasuruan, Jawa Timur • Ditenagai oleh Supabase & Vercel</p>
   </footer>
 
-  <!-- MODAL: KERANJANG BELANJA WHATSAPP -->
-  <div class="modal-backdrop" id="cart-modal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 class="font-display" style="font-size:1.6rem;">KERANJANG MERCH</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('cart-modal')">✕</button>
+  <!-- ================= INTERACTIVE MODALS ================= -->
+  <div id="modal-backdrop" onclick="closeModal()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" id="modal-box" class="bg-white rounded-[28px] max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-title" class="text-xl font-extrabold text-patra-dark">Judul Modal</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F4F4F2] flex items-center justify-center text-sm font-bold">✕</button>
       </div>
-      <div id="cart-items" style="margin-bottom:16px;"></div>
-      <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-weight:700; padding:12px 0; border-top:1px solid var(--border); margin-bottom:14px;">
-        <span>TOTAL</span>
-        <span class="accent" id="cart-total">Rp 0</span>
-      </div>
-      <div class="form-group">
-        <label>NAMA PEMESAN</label>
-        <input type="text" id="buyer-name" class="form-control" placeholder="Contoh: Riza (Size L)" />
-      </div>
-      <div class="form-group">
-        <label>CATATAN / ALAMAT PENGIRIMAN</label>
-        <input type="text" id="buyer-note" class="form-control" placeholder="COD Pasuruan Kota / Kirim J&T..." />
-      </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="checkoutWhatsApp()">Pesan via WhatsApp</button>
+      <div id="modal-body" class="text-sm text-patra-muted space-y-4"></div>
     </div>
   </div>
 
-  <!-- MODAL: ADMIN PANEL (SUPABASE AUTH + CRUD) -->
-  <div class="modal-backdrop" id="admin-modal">
-    <div class="modal-box" style="max-width:680px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h3 class="font-display" style="font-size:1.6rem;">PANEL PENGURUS PATRA</h3>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('admin-modal')">✕</button>
-      </div>
-
-      <!-- Login Form -->
-      <div id="admin-login-view">
-        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:14px;">
-          Masuk menggunakan akun Supabase Auth untuk menambah atau menghapus Event, Merchandise, Foto Dokumentasi, Rute GPX, dan Anggota.
-        </p>
-        <div class="form-group">
-          <label>EMAIL ADMIN</label>
-          <input type="email" id="admin-email" class="form-control" placeholder="admin@patratrail.id" />
-        </div>
-        <div class="form-group">
-          <label>PASSWORD</label>
-          <input type="password" id="admin-pass" class="form-control" placeholder="••••••••" />
-        </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="adminLogin()">Masuk Dashboard</button>
-        <p id="auth-msg" style="color:var(--danger); font-size:0.82rem; margin-top:10px;"></p>
-      </div>
-
-      <!-- Dashboard CRUD View -->
-      <div id="admin-dashboard-view" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; background:var(--bg-elevated); padding:10px 14px; border-radius:8px;">
-          <span class="font-mono" style="font-size:0.78rem;" id="admin-user-email">Login aktif</span>
-          <button class="btn btn-outline btn-sm" onclick="adminLogout()">Keluar</button>
-        </div>
-
-        <div class="tabs">
-          <button class="tab-btn active" onclick="switchAdminTab('events', this)">+ Event</button>
-          <button class="tab-btn" onclick="switchAdminTab('merch', this)">+ Merch</button>
-          <button class="tab-btn" onclick="switchAdminTab('docs', this)">+ Foto</button>
-          <button class="tab-btn" onclick="switchAdminTab('members', this)">+ Anggota</button>
-          <button class="tab-btn" onclick="switchAdminTab('routes', this)">+ Rute GPX</button>
-        </div>
-
-        <!-- Tab: Event -->
-        <form id="form-events" class="admin-tab-form" onsubmit="saveEvent(event)">
-          <div class="form-group"><label>Judul Event</label><input required name="title" class="form-control" placeholder="Bromo Trail Camp 2026" /></div>
-          <div class="form-group"><label>Kategori</label>
-            <select name="category" class="form-control"><option>Race Series</option><option>Event Collab</option></select>
-          </div>
-          <div class="form-group"><label>Tanggal</label><input required type="date" name="event_date" class="form-control" /></div>
-          <div class="form-group"><label>Lokasi</label><input required name="location" class="form-control" placeholder="Tosari, Pasuruan" /></div>
-          <div class="form-group"><label>Jarak & Elevasi</label><input required name="distance" class="form-control" placeholder="21K / +1.250m" /></div>
-          <div class="form-group"><label>Link Pendaftaran (Opsional)</label><input name="reg_url" class="form-control" placeholder="https://..." /></div>
-          <button class="btn btn-primary" type="submit">Simpan Event ke Supabase</button>
-        </form>
-
-        <!-- Tab: Merch -->
-        <form id="form-merch" class="admin-tab-form" style="display:none;" onsubmit="saveMerch(event)">
-          <div class="form-group"><label>Nama Produk</label><input required name="name" class="form-control" placeholder="Jersey PATRA Technical Green" /></div>
-          <div class="form-group"><label>Harga (Rupiah, angka saja)</label><input required type="number" name="price" class="form-control" placeholder="185000" /></div>
-          <div class="form-group"><label>Label / Badge</label><input name="badge" class="form-control" placeholder="LIMITED / NEW" /></div>
-          <div class="form-group"><label>URL Gambar Produk</label><input required name="image_url" class="form-control" placeholder="https://..." /></div>
-          <button class="btn btn-primary" type="submit">Simpan Merch ke Supabase</button>
-        </form>
-
-        <!-- Tab: Docs -->
-        <form id="form-docs" class="admin-tab-form" style="display:none;" onsubmit="saveDoc(event)">
-          <div class="form-group"><label>Judul Dokumentasi</label><input required name="title" class="form-control" placeholder="Latbar Jalur Arjuno via Tretes" /></div>
-          <div class="form-group"><label>Keterangan / Tanggal</label><input name="subtitle" class="form-control" placeholder="Desember 2026 • 24 Pelari" /></div>
-          <div class="form-group"><label>URL Foto</label><input required name="image_url" class="form-control" placeholder="https://..." /></div>
-          <button class="btn btn-primary" type="submit">Simpan Foto ke Supabase</button>
-        </form>
-
-        <!-- Tab: Members -->
-        <form id="form-members" class="admin-tab-form" style="display:none;" onsubmit="saveMember(event)">
-          <div class="form-group"><label>Nama Pelari</label><input required name="name" class="form-control" placeholder="Nama Lengkap" /></div>
-          <div class="form-group"><label>Peran / Jabatan</label><input name="role" class="form-control" placeholder="Road Captain / Trail Marshal / Runner" /></div>
-          <div class="form-group"><label>Akun Strava</label><input name="strava_handle" class="form-control" placeholder="@username" /></div>
-          <button class="btn btn-primary" type="submit">Simpan Anggota</button>
-        </form>
-
-        <!-- Tab: GPX Route -->
-        <form id="form-routes" class="admin-tab-form" style="display:none;" onsubmit="saveRoute(event)">
-          <div class="form-group"><label>Nama Jalur</label><input required name="name" class="form-control" placeholder="Nongkojajar – Penanjakan 25K" /></div>
-          <div class="form-group"><label>Lokasi</label><input required name="location" class="form-control" placeholder="Tutur, Pasuruan" /></div>
-          <div class="form-group"><label>File .GPX</label><input required type="file" id="admin-gpx-file" accept=".gpx" class="form-control" /></div>
-          <button class="btn btn-primary" type="submit">Unggah Rute GPX ke Database</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: LIGHTBOX FOTO -->
-  <div class="modal-backdrop" id="lightbox-modal" onclick="closeModal('lightbox-modal')">
-    <div class="modal-box" style="max-width:820px; padding:12px;" onclick="event.stopPropagation()">
-      <img id="lightbox-img" src="" alt="" style="width:100%; border-radius:8px; max-height:75vh; object-fit:contain;" />
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-        <span id="lightbox-caption" style="font-weight:600;"></span>
-        <button class="btn btn-outline btn-sm" onclick="closeModal('lightbox-modal')">Tutup</button>
-      </div>
-    </div>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-patra-dark text-white text-xs font-semibold px-4 py-3 rounded-full shadow-lg border border-white/10"></div>
 
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI UTAMA (GANTI DENGAN PROJECT SUPABASE & NOMOR WA ANDA)
-    // =========================================================================
-    const CONFIG = {
-      SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co',
-      SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
-      WHATSAPP_ADMIN: '6281234567890' // Format 62 tanpa tanda +
-    };
+    // ================= KONFIGURASI SUPABASE & WA ADMIN =================
+    const SUPABASE_URL = 'https://nfbngtwqrbaiuqqapqjl.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5mYm5ndHdxcmJhaXVxcWFwcWpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNzgwNDYsImV4cCI6MjEwOTg1NDA0Nn0.NfoXBx5o4qU00-7t_YuHrnJYIZgG6c-T3C8f-cc6G-A';
+    const ADMIN_WA = '6281334346473';
 
-    const isSupabaseConfigured =
-      CONFIG.SUPABASE_URL.startsWith('https://') &&
-      !CONFIG.SUPABASE_URL.includes('YOUR_PROJECT_ID');
-
-    const sb = isSupabaseConfigured
-      ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY)
-      : null;
-
-    // =========================================================================
-    // 2. DATA BAWAAN (FALLBACK JIKA SUPABASE BELUM DIISI)
-    // =========================================================================
-    const FALLBACK = {
-      events: [
-        {
-          id: 'ev-1', category: 'Race Series', title: 'PATRA Arjuno Vertical Challenge',
-          event_date: '2026-08-17', location: 'Tretes, Prigen – Pasuruan',
-          distance: '18K / +1.450m', reg_url: '#events'
-        },
-        {
-          id: 'ev-2', category: 'Event Collab', title: 'Bromo Sunrise Trail Camp x Jatim Trail',
-          event_date: '2026-09-20', location: 'Tosari, Pasuruan',
-          distance: '25K / +1.100m', reg_url: '#events'
-        },
-        {
-          id: 'ev-3', category: 'Race Series', title: 'Baung Forest Night Trail 10K',
-          event_date: '2026-11-08', location: 'Purwodadi, Pasuruan',
-          distance: '10K / +420m', reg_url: '#events'
-        }
-      ],
-      merch: [
-        {
-          id: 'm-1', name: 'PATRA Technical Trail Jersey 2026', price: 185000, badge: 'BEST SELLER',
-          image_url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80',
-          sizes: ['S', 'M', 'L', 'XL', 'XXL']
-        },
-        {
-          id: 'm-2', name: 'PATRA Lightweight Trucker Cap', price: 115000, badge: 'NEW',
-          image_url: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=800&q=80',
-          sizes: ['ALL SIZE']
-        },
-        {
-          id: 'm-3', name: 'PATRA Hydration Softflask 500ml', price: 95000, badge: 'GEAR',
-          image_url: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80',
-          sizes: ['500ML']
-        }
-      ],
-      docs: [
-        {
-          title: 'Sunrise Ridge Tosari – Bromo', subtitle: 'Latihan Bersama • 32 Pelari',
-          image_url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          title: 'Jalur Pinus Petungsewu – Tretes', subtitle: 'Vertical Training • +980m EG',
-          image_url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80'
-        },
-        {
-          title: 'Pasuruan Trail Clean-Up Action', subtitle: 'Gerakan Gunung Bersih PATRA',
-          image_url: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=80'
-        }
-      ],
-      members: [
-        { name: 'Riza H. Rizki', role: 'Trail Planner & Route Mapper', strava_handle: 'Pasuruan' },
-        { name: 'Dimas Pratama', role: 'Founder & Road Captain', strava_handle: 'Prigen' },
-        { name: 'Nadia Kusuma', role: 'Race Director & Logistic', strava_handle: 'Pandaan' },
-        { name: 'Fajar Nugroho', role: 'Safety & Sweep Marshal', strava_handle: 'Tosari' }
-      ]
-    };
-
-    // Sample GPX (Tretes - Kokopan Pasuruan)
-    const SAMPLE_GPX = `<?xml version="1.0" encoding="UTF-8"?>
-    <gpx version="1.1" creator="PATRA">
-      <trk><name>Tretes – Kokopan Trail Loop</name><trkseg>
-        <trkpt lat="-7.7025" lon="112.6340"><ele>840</ele></trkpt>
-        <trkpt lat="-7.7080" lon="112.6295"><ele>960</ele></trkpt>
-        <trkpt lat="-7.7145" lon="112.6240"><ele>1140</ele></trkpt>
-        <trkpt lat="-7.7210" lon="112.6190"><ele>1360</ele></trkpt>
-        <trkpt lat="-7.7285" lon="112.6145"><ele>1620</ele></trkpt>
-        <trkpt lat="-7.7340" lon="112.6110"><ele>1810</ele></trkpt>
-        <trkpt lat="-7.7260" lon="112.6180"><ele>1490</ele></trkpt>
-        <trkpt lat="-7.7160" lon="112.6265"><ele>1180</ele></trkpt>
-        <trkpt lat="-7.7030" lon="112.6345"><ele>845</ele></trkpt>
-      </trkseg></trk>
-    </gpx>`;
-
-    let state = {
-      events: [],
-      merch: [],
-      docs: [],
-      members: [],
-      routes: [],
-      cart: JSON.parse(localStorage.getItem('patra_cart') || '[]'),
-      selectedSizes: {},
-      isAdmin: false
-    };
-
-    // =========================================================================
-    // 3. INISIALISASI & LOAD DATA DARI SUPABASE
-    // =========================================================================
-    async function initApp() {
-      initMap();
-      parseAndRenderGPX(SAMPLE_GPX, 'Tretes – Kokopan Trail Loop', 'Prigen, Kab. Pasuruan');
-      updateCartUI();
-
-      if (!sb) {
-        document.getElementById('db-status').textContent = 'Mode Demo (Hubungkan Supabase untuk Live CMS)';
-        state.events = FALLBACK.events;
-        state.merch = FALLBACK.merch;
-        state.docs = FALLBACK.docs;
-        state.members = FALLBACK.members;
-        renderAll();
-        return;
+    let supabaseClient = null;
+    try {
+      if (window.supabase) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-
-      document.getElementById('db-status').textContent = '● Terhubung ke Supabase';
-      await checkSession();
-      await fetchAllTables();
+    } catch (e) {
+      console.warn('Supabase init fallback:', e);
     }
 
-    async function fetchAllTables() {
-      const [evRes, mrRes, dcRes, mbRes, rtRes] = await Promise.all([
-        sb.from('patra_events').select('*').order('event_date', { ascending: true }),
-        sb.from('patra_merch').select('*').order('created_at', { ascending: false }),
-        sb.from('patra_docs').select('*').order('created_at', { ascending: false }),
-        sb.from('patra_members').select('*').order('created_at', { ascending: true }),
-        sb.from('patra_routes').select('*').order('created_at', { ascending: false })
-      ]);
+    // ================= DATA BAWAAN =================
+    const defaultEvents = [
+      {
+        month: 'DES',
+        day: '14',
+        title: 'Bromo Social Run',
+        location: 'Tosari • 15 KM',
+        desc: 'Lari santai menyongsong matahari terbit di kaldera Bromo dengan pace ramah pemula dan sarapan hangat bersama di basecamp.',
+        img: 'https://images.unsplash.com/photo-1502224562085-639556652f33?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        month: 'DES',
+        day: '21',
+        title: 'Arjuno Vertical',
+        location: 'Tretes • +1,500m',
+        desc: 'Sesi latihan tanjakan vertikal menembus jalur Lali Jiwo untuk persiapan race ultra gunung.',
+        img: 'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        month: 'JAN',
+        day: '04',
+        title: 'Trail Clinic & Camp',
+        location: 'Prigen • Workshop',
+        desc: 'Klinik navigasi GPX, manajemen nutrisi ultra, dan malam keakraban anggota PATRA.',
+        img: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=700&q=80'
+      }
+    ];
 
-      state.events = evRes.data?.length ? evRes.data : FALLBACK.events;
-      state.merch = mrRes.data?.length ? mrRes.data : FALLBACK.merch;
-      state.docs = dcRes.data?.length ? dcRes.data : FALLBACK.docs;
-      state.members = mbRes.data?.length ? mbRes.data : FALLBACK.members;
-      state.routes = rtRes.data || [];
+    const merchItems = [
+      { id: 'jersey-pro', name: 'PATRA Pro Trail Jersey 2026', price: 245000, desc: 'Bahan ultralight breathable quick-dry, motif kontur Bromo.' },
+      { id: 'cap-5panel', name: 'PATRA 5-Panel Running Cap', price: 135000, desc: 'Ringan, anti-UV, dan cepat menyerap keringat.' },
+      { id: 'vest-flask', name: 'PATRA Soft Flask 500ml', price: 110000, desc: 'BPA-Free TPU, katup gigit aliran tinggi.' }
+    ];
 
-      populateRouteDropdown();
-      renderAll();
+    const quotes = [
+      { text: "Dulu lari 10K di aspal saja sudah ngos-ngosan. Sejak gabung latihan rutin PATRA di Tretes dan Tosari, finish 50K ultra gunung terasa jauh lebih terukur dan menyenangkan.", author: "— Bagus Santoso, Ultra Finisher" },
+      { text: "Rute GPX yang dibagikan PATRA sangat membantu saat latihan mandiri di jalur Penanggungan dan Arjuno. Komunitasnya suportif untuk pelari pemula sekalipun.", author: "— Nadya Kartika, Trail Runner" },
+      { text: "Bukan cuma soal pace atau podium, tapi kebersamaan saat summit dan ngopi bareng setelah turun gunung yang bikin selalu kangen jadwal lari PATRA.", author: "— Dimas Aditya, Member PATRA" }
+    ];
+
+    let eventsList = JSON.parse(localStorage.getItem('patra_events') || 'null') || [...defaultEvents];
+    let cart = JSON.parse(localStorage.getItem('patra_cart') || '[]');
+    let customPhotos = JSON.parse(localStorage.getItem('patra_photos') || '[]');
+
+    // ================= SINKRONISASI SUPABASE =================
+    async function syncFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const { data: evData, error: evErr } = await supabaseClient
+          .from('patra_events')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (!evErr && evData && evData.length > 0) {
+          eventsList = evData.map(item => ({
+            month: item.month || 'DES',
+            day: item.day || '28',
+            title: item.title,
+            location: item.location,
+            desc: item.description || item.desc || '',
+            img: item.image_url || 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=700&q=80'
+          }));
+          renderEvents();
+        }
+
+        const { data: galData, error: galErr } = await supabaseClient
+          .from('patra_gallery')
+          .select('image_url')
+          .order('id', { ascending: false })
+          .limit(8);
+
+        if (!galErr && galData && galData.length > 0) {
+          customPhotos = galData.map(g => g.image_url);
+        }
+      } catch (err) {
+        console.log('Mode lokal aktif (tabel Supabase belum dibuat).');
+      }
     }
 
-    function renderAll() {
-      renderEvents();
-      renderMerch();
-      renderDocs();
-      renderMembers();
-    }
-
-    // =========================================================================
-    // 4. RENDER UI SECTIONS
-    // =========================================================================
+    // ================= RENDER EVENTS =================
     function renderEvents() {
-      const el = document.getElementById('events-grid');
-      el.innerHTML = state.events.map(ev => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <span class="badge ${ev.category === 'Event Collab' ? 'collab' : ''}">${ev.category}</span>
-            ${state.isAdmin && ev.id && !String(ev.id).startsWith('ev-')
-              ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteItem('patra_events','${ev.id}')">Hapus</button>`
-              : ''}
-          </div>
-          <h3 style="font-size:1.15rem; margin-bottom:6px;">${ev.title}</h3>
-          <div class="event-meta">
-            <span>📅 ${ev.event_date}</span>
-            <span>📍 ${ev.location}</span>
-            <span>⛰️ ${ev.distance}</span>
-          </div>
-          <a href="${ev.reg_url || '#events'}" target="_blank" class="btn btn-outline btn-sm" style="width:100%;">Info & Registrasi</a>
-        </div>
-      `).join('');
-    }
-
-    function renderMerch() {
-      const el = document.getElementById('merch-grid');
-      el.innerHTML = state.merch.map((item, idx) => {
-        const sizes = item.sizes || ['S', 'M', 'L', 'XL'];
-        if (!state.selectedSizes[item.id]) state.selectedSizes[item.id] = sizes[0];
-        return `
-          <div class="card">
-            <img src="${item.image_url}" alt="${item.name}" class="merch-img" />
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="badge">${item.badge || 'MERCH'}</span>
-              ${state.isAdmin && item.id && !String(item.id).startsWith('m-')
-                ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);" onclick="deleteItem('patra_merch','${item.id}')">Hapus</button>`
-                : ''}
+      const grid = document.getElementById('events-grid');
+      if (!grid) return;
+      grid.innerHTML = eventsList.slice(0, 3).map(ev => `
+        <div onclick="openEventDetail('${ev.title.replace(/'/g, "\\'")}', '${ev.location.replace(/'/g, "\\'")}', '${ev.desc.replace(/'/g, "\\'")}')" class="bento-card cursor-pointer group">
+          <div class="relative rounded-2xl overflow-hidden h-44 bg-patra-dark mb-3">
+            <img src="${ev.img}" alt="${ev.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+            <div class="absolute top-3 left-3 bg-white rounded-xl px-2.5 py-1.5 text-center shadow-sm leading-none">
+              <div class="text-[9px] font-extrabold text-patra-orange uppercase">${ev.month}</div>
+              <div class="text-sm font-extrabold text-patra-dark mt-0.5">${ev.day}</div>
             </div>
-            <h3 style="font-size:1.05rem; margin-top:8px;">${item.name}</h3>
-            <div class="font-mono accent" style="font-weight:700; margin-top:4px;">Rp ${Number(item.price).toLocaleString('id-ID')}</div>
-            <div class="size-pills">
-              ${sizes.map(sz => `
-                <button class="size-pill ${state.selectedSizes[item.id] === sz ? 'active' : ''}"
-                  onclick="selectSize('${item.id}', '${sz}')">${sz}</button>
-              `).join('')}
-            </div>
-            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addToCart('${item.id}')">+ Tambah ke Keranjang</button>
           </div>
-        `;
-      }).join('');
-    }
-
-    function renderDocs() {
-      const el = document.getElementById('docs-grid');
-      el.innerHTML = state.docs.map(doc => `
-        <div class="doc-card" onclick="openLightbox('${doc.image_url}', '${doc.title}')">
-          <img src="${doc.image_url}" alt="${doc.title}" loading="lazy" />
-          <div class="doc-overlay">
-            <div style="font-weight:700; font-size:0.95rem;">${doc.title}</div>
-            <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted);">${doc.subtitle || ''}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function renderMembers() {
-      const el = document.getElementById('members-grid');
-      el.innerHTML = state.members.map(m => `
-        <div class="card member-card">
-          <div class="avatar">${(m.name || 'P').charAt(0)}</div>
-          <div>
-            <div style="font-weight:700; font-size:0.95rem;">${m.name}</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">${m.role || 'Runner'}</div>
-            <div class="font-mono accent" style="font-size:0.72rem; margin-top:2px;">${m.strava_handle || ''}</div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 5. KERANJANG MERCH & CHECKOUT WHATSAPP
-    // =========================================================================
-    function selectSize(id, size) {
-      state.selectedSizes[id] = size;
-      renderMerch();
-    }
-
-    function addToCart(id) {
-      const item = state.merch.find(m => String(m.id) === String(id));
-      if (!item) return;
-      const size = state.selectedSizes[id] || 'L';
-      const existing = state.cart.find(c => c.id === id && c.size === size);
-      if (existing) existing.qty += 1;
-      else state.cart.push({ id, name: item.name, price: item.price, size, qty: 1 });
-      saveCart();
-    }
-
-    function removeCartItem(idx) {
-      state.cart.splice(idx, 1);
-      saveCart();
-    }
-
-    function saveCart() {
-      localStorage.setItem('patra_cart', JSON.stringify(state.cart));
-      updateCartUI();
-    }
-
-    function updateCartUI() {
-      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
-      document.getElementById('cart-count').textContent = totalQty;
-      document.getElementById('cart-count-2').textContent = totalQty;
-
-      const listEl = document.getElementById('cart-items');
-      if (!state.cart.length) {
-        listEl.innerHTML = '<p style="color:var(--text-muted); font-size:0.88rem;">Keranjang masih kosong.</p>';
-        document.getElementById('cart-total').textContent = 'Rp 0';
-        return;
-      }
-
-      let grandTotal = 0;
-      listEl.innerHTML = state.cart.map((c, idx) => {
-        grandTotal += c.price * c.qty;
-        return `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.88rem;">
+          <div class="flex items-center justify-between px-1">
             <div>
-              <strong>${c.name}</strong> <span class="badge">${c.size}</span>
-              <div class="font-mono" style="font-size:0.75rem; color:var(--text-muted);">${c.qty} x Rp ${Number(c.price).toLocaleString('id-ID')}</div>
+              <h3 class="font-bold text-sm text-patra-dark">${ev.title}</h3>
+              <p class="text-xs text-patra-muted mt-0.5">📍 ${ev.location}</p>
             </div>
-            <button class="btn btn-outline btn-sm" onclick="removeCartItem(${idx})">Hapus</button>
+            <span class="w-7 h-7 rounded-full border border-patra-border flex items-center justify-center text-xs group-hover:bg-patra-dark group-hover:text-white transition">→</span>
           </div>
-        `;
-      }).join('');
-      document.getElementById('cart-total').textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+        </div>
+      `).join('');
     }
 
-    function checkoutWhatsApp() {
-      if (!state.cart.length) return alert('Pilih merchandise terlebih dahulu.');
-      const buyer = document.getElementById('buyer-name').value.trim() || 'Pelari PATRA';
-      const note = document.getElementById('buyer-note').value.trim() || '-';
-      let total = 0;
-      const lines = state.cart.map((c, i) => {
-        total += c.price * c.qty;
-        return `${i + 1}. ${c.name} (${c.size}) x${c.qty} = Rp ${(c.price * c.qty).toLocaleString('id-ID')}`;
-      }).join('\n');
-
-      const text = `Halo Admin PATRA Merch! Saya ingin memesan:\n\n${lines}\n\n*Total: Rp ${total.toLocaleString('id-ID')}*\nNama: ${buyer}\nCatatan: ${note}`;
-      window.open(`https://wa.me/${CONFIG.WHATSAPP_ADMIN}?text=${encodeURIComponent(text)}`, '_blank');
+    // ================= UI HELPERS =================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
     }
 
-    // =========================================================================
-    // 6. PETA LEAFLET & ANALYZER GPX + GRAFIK ELEVASI
-    // =========================================================================
-    let map, polylineLayer;
-
-    function initMap() {
-      map = L.map('trail-map').setView([-7.718, 112.622], 13);
-      L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 17,
-        attribution: '© OpenTopoMap • PATRA'
-      }).addTo(map);
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
     }
 
-    function haversine(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
     }
 
-    function parseAndRenderGPX(xmlText, customName, customLoc) {
-      const parser = new DOMParser();
-      const xml = parser.parseFromString(xmlText, 'text/xml');
-      const trkpts = Array.from(xml.querySelectorAll('trkpt'));
-      if (!trkpts.length) return alert('File GPX tidak memiliki titik jalur (trkpt).');
+    function switchView(view) {
+      document.getElementById('main-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('main-admin').classList.toggle('hidden', view !== 'admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      const gpxTitle = customName || xml.querySelector('trk > name')?.textContent || 'Rute Trail GPX';
-      document.getElementById('route-name').textContent = gpxTitle;
-      if (customLoc) document.getElementById('route-loc').textContent = customLoc;
-
-      const coords = [];
-      const profile = [];
-      let totalDist = 0, elevGain = 0, maxElev = -Infinity;
-
-      trkpts.forEach((pt, i) => {
-        const lat = parseFloat(pt.getAttribute('lat'));
-        const lon = parseFloat(pt.getAttribute('lon'));
-        const ele = parseFloat(pt.querySelector('ele')?.textContent || '0');
-        coords.push([lat, lon]);
-        if (ele > maxElev) maxElev = ele;
-
-        if (i > 0) {
-          const prev = profile[i - 1];
-          totalDist += haversine(prev.lat, prev.lon, lat, lon);
-          if (ele > prev.ele) elevGain += (ele - prev.ele);
-        }
-        profile.push({ lat, lon, ele, dist: totalDist });
+    function filterTrails(cat) {
+      const cards = document.querySelectorAll('#trail-cards-grid > div');
+      cards.forEach(c => {
+        c.classList.toggle('hidden', !(cat === 'all' || c.dataset.cat === cat));
       });
-
-      if (polylineLayer) map.removeLayer(polylineLayer);
-      polylineLayer = L.polyline(coords, { color: '#76ff03', weight: 4 }).addTo(map);
-      map.fitBounds(polylineLayer.getBounds(), { padding: [24, 24] });
-
-      const estMinutes = Math.round((totalDist * 9) + (elevGain / 12));
-      document.getElementById('m-dist').textContent = totalDist.toFixed(2) + ' km';
-      document.getElementById('m-gain').textContent = '+' + Math.round(elevGain) + ' m';
-      document.getElementById('m-max').textContent = Math.round(maxElev) + ' mdpl';
-      document.getElementById('m-time').textContent = `${Math.floor(estMinutes / 60)}j ${estMinutes % 60}m`;
-
-      drawElevationChart(profile);
     }
 
-    function drawElevationChart(profile) {
-      const canvas = document.getElementById('elevation-canvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height;
-      ctx.clearRect(0, 0, W, H);
-
-      const maxD = profile[profile.length - 1].dist || 1;
-      const eles = profile.map(p => p.ele);
-      const minE = Math.min(...eles);
-      const maxE = Math.max(...eles);
-      const spanE = (maxE - minE) || 1;
-
-      ctx.beginPath();
-      profile.forEach((p, i) => {
-        const x = (p.dist / maxD) * W;
-        const y = H - 14 - ((p.ele - minE) / spanE) * (H - 28);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.strokeStyle = '#76ff03';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      ctx.lineTo(W, H);
-      ctx.lineTo(0, H);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(118, 255, 3, 0.14)';
-      ctx.fill();
+    function updateStatWidget(val, label, sub) {
+      document.getElementById('stat-value').textContent = val;
+      document.getElementById('stat-label').textContent = label;
+      document.getElementById('stat-sub').textContent = sub;
     }
 
-    document.getElementById('gpx-upload').addEventListener('change', (e) => {
+    function setQuote(idx) {
+      document.getElementById('quote-text').textContent = quotes[idx].text;
+      document.getElementById('quote-author').textContent = quotes[idx].author;
+    }
+
+    // ================= GPX DOWNLOAD =================
+    function downloadGPX(filename, dist, elev) {
+      const gpxData = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="PATRA Pasuruan Trail Run">
+  <metadata><name>${filename}</name><desc>Jarak: ${dist}, Elevasi: ${elev}</desc></metadata>
+  <trk><name>${filename}</name><trkseg>
+    <trkpt lat="-7.942493" lon="112.953012"><ele>2329</ele></trkpt>
+    <trkpt lat="-7.938120" lon="112.958410"><ele>2580</ele></trkpt>
+  </trkseg></trk>
+</gpx>`;
+      const blob = new Blob([gpxData], { type: 'application/gpx+xml' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Mengunduh GPX: ${filename}`);
+    }
+
+    function openGpxModal() {
+      openModal('Jalur GPX Resmi PATRA', `
+        <p class="text-xs">Klik rute di bawah untuk mengunduh file <code>.gpx</code> ke jam tangan GPS (COROS / Garmin) atau ponsel Anda:</p>
+        <div class="space-y-2.5">
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div><div class="font-bold text-patra-dark">Tosari - Bromo Ridge</div><div class="text-xs">14.2 KM • Elevation Gain +840m</div></div>
+            <button onclick="downloadGPX('Tosari_Bromo_Ridge_14K.gpx','14.2 KM','+840m')" class="px-3.5 py-1.5 rounded-full bg-patra-orange text-white text-xs font-bold">Unduh GPX</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div><div class="font-bold text-patra-dark">Tretes - Arjuno Ascent</div><div class="text-xs">25.0 KM • Elevation Gain +1,620m</div></div>
+            <button onclick="downloadGPX('Tretes_Welirang_25K.gpx','25.0 KM','+1,620m')" class="px-3.5 py-1.5 rounded-full bg-patra-orange text-white text-xs font-bold">Unduh GPX</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div><div class="font-bold text-patra-dark">Pasuruan Ultra Traverse</div><div class="text-xs">52.4 KM • Elevation Gain +3,150m</div></div>
+            <button onclick="downloadGPX('Pasuruan_Ultra_Traverse_52K.gpx','52.4 KM','+3,150m')" class="px-3.5 py-1.5 rounded-full bg-patra-orange text-white text-xs font-bold">Unduh GPX</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // ================= STRUKTUR ORGANISASI & PROFIL =================
+    function openOrgModal() {
+      openModal('Struktur Pengurus PATRA', `
+        <p class="text-xs leading-relaxed">Susunan pengurus aktif <strong>Pasuruan Trail Run (PATRA)</strong> periode berjalan:</p>
+        <div class="space-y-2.5">
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-patra-orange">Ketua Umum</div>
+              <div class="font-bold text-patra-dark text-sm">Bagus Santoso</div>
+            </div>
+            <span class="text-xs text-patra-muted">Koordinasi Umum</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-patra-orange">Sekretaris & Humas</div>
+              <div class="font-bold text-patra-dark text-sm">Dina Maharani</div>
+            </div>
+            <span class="text-xs text-patra-muted">Registrasi & Event</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-patra-orange">Koordinator Jalur & GPX</div>
+              <div class="font-bold text-patra-dark text-sm">Hendra Wijaya</div>
+            </div>
+            <span class="text-xs text-patra-muted">Navigasi & Safety</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-patra-orange">Logistik & Dokumentasi</div>
+              <div class="font-bold text-patra-dark text-sm">Fajar Nugroho</div>
+            </div>
+            <span class="text-xs text-patra-muted">Media & Gear</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function openHistoryModal() {
+      openModal('Tentang PATRA (Pasuruan Trail Run)', `
+        <p class="leading-relaxed"><strong>PATRA</strong> lahir dari semangat para pegiat lari lintas alam di Pasuruan yang ingin menjadikan kekayaan bentang alam Bromo, Tengger, Arjuno, hingga Penanggungan sebagai ruang berlatih yang aman dan inklusif.</p>
+        <p class="leading-relaxed">Kami rutin mengadakan latihan bersama setiap akhir pekan, berbagi edukasi keselamatan gunung, serta mengirimkan delegasi pelari ke berbagai ajang *trail run* nasional maupun internasional.</p>
+      `);
+    }
+
+    // ================= JOIN & WHATSAPP =================
+    function openJoinModal() {
+      openModal('Gabung Komunitas PATRA', `
+        <p class="text-xs">Isi data singkat untuk terhubung ke grup koordinasi lari mingguan PATRA via WhatsApp:</p>
+        <div class="space-y-3">
+          <input id="join-name" type="text" placeholder="Nama Lengkap" class="w-full px-4 py-2.5 rounded-xl border border-patra-border text-patra-dark text-xs">
+          <input id="join-dom" type="text" placeholder="Domisili (misal: Pasuruan Kota / Pandaan / Bangil)" class="w-full px-4 py-2.5 rounded-xl border border-patra-border text-patra-dark text-xs">
+          <select id="join-exp" class="w-full px-4 py-2.5 rounded-xl border border-patra-border text-patra-dark text-xs">
+            <option value="Pemula (Road ke Trail)">Pemula (Baru pindah dari Road ke Trail)</option>
+            <option value="Menengah (15K - 30K)">Menengah (Terbiasa 15K - 30K)</option>
+            <option value="Ultra Trail (50K+)">Ultra Trail (50K+)</option>
+          </select>
+          <button onclick="submitJoinWA()" class="w-full py-3 rounded-full bg-patra-orange text-white font-bold text-xs">Kirim Pendaftaran ke WhatsApp →</button>
+        </div>
+      `);
+    }
+
+    function submitJoinWA() {
+      const name = document.getElementById('join-name').value || 'Pelari Baru';
+      const dom = document.getElementById('join-dom').value || 'Pasuruan';
+      const exp = document.getElementById('join-exp').value;
+      const text = encodeURIComponent(`Halo Admin PATRA! Saya ingin bergabung latihan bersama.\nNama: ${name}\nDomisili: ${dom}\nKategori: ${exp}`);
+      window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, '_blank');
+      closeModal();
+    }
+
+    function openEventDetail(title, meta, desc) {
+      openModal(title, `
+        <div class="inline-block px-3 py-1 rounded-full bg-orange-100 text-patra-orange text-xs font-bold">${meta}</div>
+        <p class="text-patra-dark leading-relaxed">${desc}</p>
+        <button onclick="openJoinModal()" class="w-full py-3 rounded-full bg-patra-dark text-white text-xs font-bold">Daftar Ikut Sesi Ini</button>
+      `);
+    }
+
+    // ================= GALLERY UPLOAD (SUPABASE + LOCAL FALLBACK) =================
+    function openGalleryModal() {
+      const photosHtml = customPhotos.map(src => `<img src="${src}" class="w-full h-28 object-cover rounded-xl">`).join('');
+      openModal('Dokumentasi Ekspedisi PATRA', `
+        <div class="flex items-center justify-between bg-[#F4F4F2] p-3 rounded-2xl">
+          <span class="text-xs font-semibold text-patra-dark">Unggah foto lari PATRA:</span>
+          <label class="cursor-pointer px-3.5 py-1.5 rounded-full bg-patra-orange text-white text-xs font-bold">
+            + Pilih Foto
+            <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=500&q=80" class="w-full h-28 object-cover rounded-xl">
+          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=80" class="w-full h-28 object-cover rounded-xl">
+          ${photosHtml}
+        </div>
+      `);
+    }
+
+    function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => parseAndRenderGPX(reader.result, file.name.replace('.gpx', ''), 'File GPX Lokal');
-      reader.readAsText(file);
-    });
+      reader.onload = async function(evt) {
+        const dataUrl = evt.target.result;
+        customPhotos.unshift(dataUrl);
+        localStorage.setItem('patra_photos', JSON.stringify(customPhotos.slice(0, 6)));
 
-    function populateRouteDropdown() {
-      const sel = document.getElementById('preset-route-select');
-      sel.innerHTML = `<option value="default">Rute Default: Tretes – Kokopan Trail (14K)</option>` +
-        state.routes.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from('patra_gallery').insert([{ image_url: dataUrl }]);
+          } catch (err) {}
+        }
+
+        openGalleryModal();
+        showToast('Foto berhasil ditambahkan ke galeri!');
+      };
+      reader.readAsDataURL(file);
     }
 
-    function loadSelectedRoute(val) {
-      if (val === 'default') return parseAndRenderGPX(SAMPLE_GPX, 'Tretes – Kokopan Trail Loop', 'Prigen, Kab. Pasuruan');
-      const found = state.routes.find(r => String(r.id) === String(val));
-      if (found) parseAndRenderGPX(found.gpx_content, found.name, found.location);
+    // ================= MERCH & CART =================
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      badge.textContent = total;
+      badge.classList.toggle('hidden', total === 0);
     }
 
-    // =========================================================================
-    // 7. SUPABASE AUTH & ADMIN CRUD (MUDAH UPDATE TANPA EDIT KODE)
-    // =========================================================================
-    async function checkSession() {
-      const { data } = await sb.auth.getSession();
-      setAdminState(data.session);
+    function addToCart(id) {
+      const found = cart.find(i => i.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ id, qty: 1 });
+      localStorage.setItem('patra_cart', JSON.stringify(cart));
+      updateCartBadge();
+      showToast('Ditambahkan ke keranjang!');
     }
 
-    function setAdminState(session) {
-      state.isAdmin = !!session;
-      document.getElementById('admin-login-view').style.display = session ? 'none' : 'block';
-      document.getElementById('admin-dashboard-view').style.display = session ? 'block' : 'none';
-      document.getElementById('admin-nav-btn').textContent = session ? '● Dashboard' : 'Admin';
-      if (session) document.getElementById('admin-user-email').textContent = session.user.email;
-      renderAll();
+    function openMerchModal() {
+      const itemsHtml = merchItems.map(m => `
+        <div class="p-3.5 rounded-2xl bg-[#F4F4F2] flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-patra-dark text-sm">${m.name}</div>
+            <div class="text-xs text-patra-muted">${m.desc}</div>
+            <div class="text-xs font-extrabold text-patra-orange mt-1">Rp ${m.price.toLocaleString('id-ID')}</div>
+          </div>
+          <button onclick="addToCart('${m.id}')" class="shrink-0 px-3.5 py-2 rounded-full bg-patra-dark hover:bg-patra-orange text-white text-xs font-bold transition">+ Keranjang</button>
+        </div>
+      `).join('');
+      openModal('PATRA Official Merchandise', `${itemsHtml}<button onclick="openCartModal()" class="w-full py-3 rounded-full bg-patra-orange text-white text-xs font-bold mt-2">Lihat Keranjang & Checkout</button>`);
     }
 
-    async function adminLogin() {
-      if (!sb) return alert('Isi sb_publishable_tuJWB1xUQYCHRQCllEBQNw_nydV6Dd6 & eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxheHVjeGhvb3lvenBsemtsdXRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDUwMTgsImV4cCI6MjExMjI4MTAxOH0.kT8flXLs43mnnJfyjaTDWO_t4jbPb-tJAhGYzlAx0pU di dalam file index.html terlebih dahulu.');
-      const email = document.getElementById('admin-email').value;
-      const password = document.getElementById('admin-pass').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        document.getElementById('auth-msg').textContent = error.message;
+    function openCartModal() {
+      if (cart.length === 0) {
+        openModal('Keranjang Belanja', `<p>Keranjang masih kosong.</p><button onclick="openMerchModal()" class="px-4 py-2 rounded-full bg-patra-orange text-white text-xs font-bold">Lihat Katalog Merch</button>`);
         return;
       }
-      setAdminState(data.session);
+      let total = 0;
+      const lines = cart.map(c => {
+        const item = merchItems.find(m => m.id === c.id);
+        const sub = item.price * c.qty;
+        total += sub;
+        return `<div class="flex justify-between text-xs py-1.5 border-b border-patra-border"><span>${item.name} (x${c.qty})</span><span class="font-bold">Rp ${sub.toLocaleString('id-ID')}</span></div>`;
+      }).join('');
+
+      openModal('Checkout Merchandise', `
+        <div>${lines}</div>
+        <div class="flex justify-between font-extrabold text-patra-dark pt-2"><span>Total</span><span>Rp ${total.toLocaleString('id-ID')}</span></div>
+        <button onclick="checkoutWA(${total})" class="w-full py-3 rounded-full bg-patra-orange text-white text-xs font-bold">Pesan via WhatsApp →</button>
+      `);
     }
 
-    async function adminLogout() {
-      await sb.auth.signOut();
-      setAdminState(null);
+    function checkoutWA(total) {
+      const summary = cart.map(c => {
+        const item = merchItems.find(m => m.id === c.id);
+        return `- ${item.name} x${c.qty}`;
+      }).join('\n');
+      const msg = encodeURIComponent(`Halo Admin PATRA, saya ingin pesan merchandise:\n${summary}\nTotal: Rp ${total.toLocaleString('id-ID')}`);
+      window.open(`https://wa.me/${ADMIN_WA}?text=${msg}`, '_blank');
     }
 
-    function switchAdminTab(tabName, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.admin-tab-form').forEach(f => f.style.display = 'none');
-      document.getElementById('form-' + tabName).style.display = 'block';
+    // ================= ADMIN FUNCTIONS =================
+    async function addCustomEvent() {
+      const month = (document.getElementById('admin-ev-month').value || 'JAN').toUpperCase();
+      const day = document.getElementById('admin-ev-day').value || '18';
+      const title = document.getElementById('admin-ev-title').value;
+      const loc = document.getElementById('admin-ev-loc').value;
+      const desc = document.getElementById('admin-ev-desc').value || 'Agenda lari bersama anggota PATRA.';
+
+      if (!title || !loc) return showToast('Lengkapi judul dan lokasi!');
+
+      const newEv = {
+        month,
+        day,
+        title,
+        location: loc,
+        desc,
+        img: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=700&q=80'
+      };
+
+      eventsList.unshift(newEv);
+      localStorage.setItem('patra_events', JSON.stringify(eventsList));
+      renderEvents();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('patra_events').insert([{
+            month,
+            day,
+            title,
+            location: loc,
+            description: desc,
+            image_url: newEv.img
+          }]);
+        } catch (err) {}
+      }
+
+      showToast('Agenda baru berhasil dipublikasikan!');
+      switchView('home');
     }
 
-    async function saveEvent(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = Object.fromEntries(fd.entries());
-      const { error } = await sb.from('patra_events').insert([payload]);
-      if (error) return alert(error.message);
-      e.target.reset();
-      await fetchAllTables();
-      alert('Event berhasil ditambahkan!');
+    function resetLocalData() {
+      localStorage.removeItem('patra_cart');
+      localStorage.removeItem('patra_photos');
+      localStorage.removeItem('patra_events');
+      cart = [];
+      customPhotos = [];
+      eventsList = [...defaultEvents];
+      updateCartBadge();
+      renderEvents();
+      showToast('Cache lokal berhasil direset.');
     }
 
-    async function saveMerch(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const payload = Object.fromEntries(fd.entries());
-      payload.price = parseInt(payload.price, 10);
-      const { error } = await sb.from('patra_merch').insert([payload]);
-      if (error) return alert(error.message);
-      e.target.reset();
-      await fetchAllTables();
-      alert('Merchandise berhasil ditambahkan!');
-    }
-
-    async function saveDoc(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const { error } = await sb.from('patra_docs').insert([Object.fromEntries(fd.entries())]);
-      if (error) return alert(error.message);
-      e.target.reset();
-      await fetchAllTables();
-      alert('Foto dokumentasi ditambahkan!');
-    }
-
-    async function saveMember(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const { error } = await sb.from('patra_members').insert([Object.fromEntries(fd.entries())]);
-      if (error) return alert(error.message);
-      e.target.reset();
-      await fetchAllTables();
-      alert('Anggota ditambahkan!');
-    }
-
-    async function saveRoute(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const file = document.getElementById('admin-gpx-file').files[0];
-      const gpx_content = await file.text();
-      const { error } = await sb.from('patra_routes').insert([{
-        name: fd.get('name'), location: fd.get('location'), gpx_content
-      }]);
-      if (error) return alert(error.message);
-      e.target.reset();
-      await fetchAllTables();
-      alert('Rute GPX berhasil disimpan!');
-    }
-
-    async function deleteItem(table, id) {
-      if (!confirm('Hapus item ini dari database?')) return;
-      const { error } = await sb.from(table).delete().eq('id', id);
-      if (error) return alert(error.message);
-      await fetchAllTables();
-    }
-
-    // =========================================================================
-    // 8. HELPERS UI (MODAL, LIGHTBOX, SCROLL)
-    // =========================================================================
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function toggleMobileNav() { document.getElementById('mobile-drawer').classList.toggle('open'); }
-    function openLightbox(src, title) {
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox-caption').textContent = title;
-      openModal('lightbox-modal');
-    }
-
-    window.addEventListener('scroll', () => {
-      const h = document.documentElement;
-      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
-      document.getElementById('scroll-progress').style.width = pct + '%';
-    });
-
-    window.addEventListener('DOMContentLoaded', initApp);
+    // INIT
+    renderEvents();
+    updateCartBadge();
+    syncFromSupabase();
   </script>
 </body>
 </html>
