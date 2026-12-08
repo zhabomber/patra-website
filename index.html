@@ -20,12 +20,13 @@
           },
           colors: {
             trail: {
-              bg: '#F3F2EE',        /* Stone Alabaster - nyaman di mata */
-              surface: '#FFFFFF',   /* Kartu bersih */
-              forest: '#121A17',    /* Deep Pine Forest - dark card */
-              moss: '#24352E',      /* Aksen hutan gunung */
-              terracotta: '#E85D2A',/* Oranye tanah trail */
+              bg: '#F3F2EE',
+              surface: '#FFFFFF',
+              forest: '#121A17',
+              moss: '#24352E',
+              terracotta: '#E85D2A',
               terracottaDark: '#C94A1C',
+              cyan: '#38BDF8',
               ink: '#181C1A',
               muted: '#5E6662',
               line: '#E2E0D8'
@@ -45,12 +46,10 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Pola garis kontur topografi halus */
     .topo-bg {
       background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 80 C 40 35, 120 35, 160 80 C 120 125, 40 125, 0 80 Z' fill='none' stroke='%23121A17' stroke-opacity='0.035' stroke-width='1.2'/%3E%3Cpath d='M20 80 C 50 50, 110 50, 140 80 C 110 110, 50 110, 20 80 Z' fill='none' stroke='%23121A17' stroke-opacity='0.025' stroke-width='1'/%3E%3C/svg%3E");
     }
 
-    /* Menghilangkan background hitam pada file Logo patra_2.png agar menyatu di atas foto/dark container */
     .logo-transparent-white {
       mix-blend-mode: screen;
       filter: contrast(1.15);
@@ -75,90 +74,95 @@
 <body class="topo-bg selection:bg-trail-terracotta selection:text-white">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 bg-[#F3F2EE]/90 backdrop-blur-md border-b border-trail-line">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-40 bg-[#F3F2EE]/95 backdrop-blur-md border-b border-trail-line">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
       
-      <!-- Brand Logo (Menggunakan Logo patra_2.png dalam badge dark pine agar tajam) -->
+      <!-- Brand Logo (PATRA - PASURUAN TRAIL RUN) -->
       <div class="flex items-center gap-4 sm:gap-6">
         <a href="#top" onclick="switchView('home')" class="flex items-center gap-2.5">
-          <div class="bg-trail-forest px-3 py-1.5 rounded-xl flex items-center justify-center shadow-sm">
-            <img src="Logo%20patra_2.png" alt="PATRA Pasuruan Trail" 
-                 onerror="this.style.display='none'; document.getElementById('nav-logo-fallback').classList.remove('hidden');"
-                 class="h-7 sm:h-8 w-auto object-contain logo-transparent-white">
-            <!-- Fallback Identik Logo patra_2 jika file belum ada di folder -->
-            <div id="nav-logo-fallback" class="hidden flex flex-col items-center leading-none text-white py-0.5">
-              <span class="font-condensed font-bold text-lg tracking-wider">PATRA</span>
-              <span class="text-[6px] tracking-[0.26em] uppercase opacity-90">PASURUAN TRAIL</span>
-            </div>
+          <div class="bg-trail-forest px-3 py-1.5 rounded-xl flex flex-col items-center justify-center shadow-sm">
+            <img src="Logo%20patra_2.png" alt="PATRA Pasuruan Trail Run" 
+                 onerror="this.style.display='none';"
+                 class="h-6 sm:h-7 w-auto object-contain logo-transparent-white">
+            <span class="text-[7px] sm:text-[8px] font-bold tracking-[0.22em] uppercase text-white/95 leading-none mt-0.5">PASURUAN TRAIL RUN</span>
           </div>
         </a>
 
         <span class="hidden md:inline-block h-5 w-[1px] bg-trail-line"></span>
         
-        <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-trail-muted">
+        <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-trail-muted">
+          <button onclick="switchView('home')" class="nav-link hover:text-trail-ink transition">Beranda</button>
           <a href="#trails" onclick="switchView('home')" class="hover:text-trail-ink transition">Jalur & GPX</a>
-          <a href="#community" onclick="switchView('home')" class="hover:text-trail-ink transition">Statistik</a>
-          <a href="#events" onclick="switchView('home')" class="hover:text-trail-ink transition">Agenda Lari</a>
+          <a href="#events" onclick="switchView('home')" class="hover:text-trail-ink transition">Agenda</a>
+          <button onclick="switchView('docs')" class="nav-link hover:text-trail-terracotta transition">Dokumentasi</button>
           <a href="#merch" onclick="switchView('home')" class="hover:text-trail-ink transition">Merch</a>
           <button onclick="openOrgModal()" class="hover:text-trail-ink transition">Pengurus</button>
-          <button onclick="switchView('admin')" class="hover:text-trail-terracotta transition">Admin</button>
+          <button onclick="switchView('admin')" class="nav-link hover:text-trail-terracotta transition flex items-center gap-1">
+            <span>Admin</span>
+            <span id="admin-lock-icon" class="text-[11px]">🔒</span>
+          </button>
         </nav>
       </div>
 
       <!-- Right Action Buttons -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2">
+        <!-- User Session Badge (jika login Google) -->
+        <div id="user-session-badge" class="hidden items-center gap-2 bg-white border border-trail-line px-3 py-1.5 rounded-full text-xs font-bold text-trail-ink">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="user-session-name" class="max-w-[90px] truncate">Runner</span>
+          <button onclick="logoutGoogleUser()" class="text-[10px] text-red-500 hover:underline ml-1">Keluar</button>
+        </div>
+
         <button onclick="openCartModal()" class="relative p-2.5 rounded-full bg-white border border-trail-line hover:border-trail-ink transition" title="Keranjang Merch">
           <svg class="w-4 h-4 text-trail-ink" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
           <span id="cart-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-trail-terracotta text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <button onclick="openJoinModal()" class="inline-flex items-center gap-2 bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-full transition shadow-sm">
+        <button onclick="openJoinModal()" class="inline-flex items-center gap-1.5 bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-full transition shadow-sm">
           <span>Join PATRA</span>
           <span>→</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Quick Nav Bar (Supaya nyaman diakses di HP) -->
-    <div class="flex md:hidden items-center justify-around border-t border-trail-line/70 bg-white/80 py-2 px-2 text-[11px] font-bold text-trail-muted">
-      <a href="#trails" onclick="switchView('home')" class="hover:text-trail-terracotta">Jalur GPX</a>
-      <a href="#events" onclick="switchView('home')" class="hover:text-trail-terracotta">Agenda</a>
-      <button onclick="openGalleryModal()" class="hover:text-trail-terracotta">Galeri</button>
-      <button onclick="openOrgModal()" class="hover:text-trail-terracotta">Pengurus</button>
-      <button onclick="switchView('admin')" class="hover:text-trail-terracotta">Admin</button>
+    <!-- Mobile Quick Nav Bar -->
+    <div class="flex md:hidden items-center justify-around border-t border-trail-line/70 bg-white/90 py-2 px-1 text-[11px] font-bold text-trail-muted">
+      <button onclick="switchView('home')" class="hover:text-trail-terracotta">Beranda</button>
+      <a href="#trails" onclick="switchView('home')" class="hover:text-trail-terracotta">GPX</a>
+      <button onclick="switchView('docs')" class="text-trail-ink hover:text-trail-terracotta">Dokumentasi</button>
+      <a href="#merch" onclick="switchView('home')" class="hover:text-trail-terracotta">Merch</a>
+      <button onclick="switchView('admin')" class="hover:text-trail-terracotta">Admin 🔒</button>
     </div>
   </header>
 
-  <!-- MAIN HOME CONTAINER -->
+  <!-- ==================== VIEW 1: BERANDA (HOME) ==================== -->
   <main id="main-home" class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-16 space-y-5 sm:space-y-6">
 
-    <!-- 1. HERO SECTION (Logo Utama PATRA + Headline GRADAK SAJA + Foto Tajam Mobile/Desktop) -->
+    <!-- 1. HERO SECTION -->
     <section id="top" class="relative rounded-[28px] sm:rounded-[36px] overflow-hidden bg-trail-forest min-h-[460px] sm:min-h-[540px] flex flex-col justify-between p-6 sm:p-12 shadow-md">
-      <!-- High-res Trail Mountain Photo -->
       <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=1400&q=85" 
            alt="Pegunungan Bromo Arjuno Trail Run" 
            class="absolute inset-0 w-full h-full object-cover object-center opacity-75">
-      
-      <!-- Gradasi lembut agar teks & logo terbaca jelas tanpa bikin sakit mata -->
       <div class="absolute inset-0 bg-gradient-to-t from-[#121A17] via-[#121A17]/65 to-[#121A17]/35"></div>
 
-      <!-- Top Badge & Main Logo -->
+      <!-- Top Badge & Main Logo with "PASURUAN TRAIL RUN" -->
       <div class="relative z-10 flex flex-col items-start">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 mb-5">
           <span class="w-2 h-2 rounded-full bg-trail-terracotta"></span>
           <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-white/95">KOMUNITAS LARI LINTAS ALAM PASURUAN</span>
         </div>
 
-        <!-- Logo Utama PATRA (Logo patra_2.png) -->
-        <div class="mb-3">
-          <img src="Logo%20patra_2.png" alt="PATRA Pasuruan Trail" 
+        <div class="mb-3 flex flex-col items-start">
+          <img src="Logo%20patra_2.png" alt="PATRA Pasuruan Trail Run" 
                onerror="this.style.display='none'; document.getElementById('hero-logo-fallback').classList.remove('hidden');"
-               class="h-24 sm:h-36 w-auto object-contain logo-transparent-white -ml-1">
-          
-          <!-- Fallback SVG Tajam Jika File Gambar Belum Terbaca -->
-          <div id="hero-logo-fallback" class="hidden text-white select-none">
+               class="h-24 sm:h-32 w-auto object-contain logo-transparent-white -ml-1">
+          <!-- Tambahan Kata RUN yang tegas menyatu di bawah logo -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1 rounded-lg -mt-1">
+            <span class="font-condensed font-bold text-sm sm:text-lg tracking-[0.34em] uppercase text-white">PASURUAN TRAIL RUN</span>
+          </div>
+
+          <div id="hero-logo-fallback" class="hidden text-white select-none mt-2">
             <div class="font-condensed font-bold text-6xl sm:text-8xl tracking-[0.04em] leading-none">PATRA</div>
-            <div class="text-xs sm:text-base font-semibold tracking-[0.38em] uppercase text-white/90 mt-1">PASURUAN TRAIL</div>
           </div>
         </div>
       </div>
@@ -179,18 +183,16 @@
             <span>Unduh Rute GPX</span>
             <span>→</span>
           </a>
-          <button onclick="openHistoryModal()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-5 py-3.5 rounded-full border border-white/20 transition">
-            <span>Tentang PATRA</span>
+          <button onclick="switchView('docs')" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-5 py-3.5 rounded-full border border-white/20 transition">
+            <span>Galeri Event</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 2. BENTO ROW 1: PILIH JALUR & UNDUH GPX -->
+    <!-- 2. BENTO ROW 1: PILIH JALUR & UNDUH GPX (Dinamis dari Admin & Supabase) -->
     <section id="trails" class="bg-white rounded-[28px] sm:rounded-[32px] p-5 sm:p-9 border border-trail-line shadow-sm">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
-        <!-- Left Title & Filter -->
         <div class="lg:col-span-4 flex flex-col justify-between">
           <div>
             <div class="flex items-start gap-2.5">
@@ -200,69 +202,27 @@
               </h2>
             </div>
             <p class="text-xs sm:text-sm text-trail-muted mt-3 pl-5 leading-relaxed">
-              Koleksi file GPX terverifikasi di wilayah Pasuruan & sekitarnya, siap pakai untuk jam tangan GPS maupun aplikasi ponsel.
+              Koleksi file GPX resmi PATRA siap pakai untuk jam tangan GPS (COROS / Garmin) maupun aplikasi navigasi ponsel.
             </p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 mt-6 pl-5">
             <button onclick="filterTrails('all')" class="px-3.5 py-2 rounded-full bg-trail-forest text-white text-xs font-bold transition">Semua</button>
-            <button onclick="filterTrails('short')" class="px-3.5 py-2 rounded-full bg-trail-bg hover:bg-trail-terracotta hover:text-white text-trail-ink text-xs font-bold transition">14K</button>
-            <button onclick="filterTrails('mid')" class="px-3.5 py-2 rounded-full bg-trail-bg hover:bg-trail-terracotta hover:text-white text-trail-ink text-xs font-bold transition">25K</button>
-            <button onclick="filterTrails('ultra')" class="px-3.5 py-2 rounded-full bg-trail-bg hover:bg-trail-terracotta hover:text-white text-trail-ink text-xs font-bold transition">52K</button>
+            <button onclick="filterTrails('short')" class="px-3.5 py-2 rounded-full bg-trail-bg hover:bg-trail-terracotta hover:text-white text-trail-ink text-xs font-bold transition">&lt; 20K</button>
+            <button onclick="filterTrails('mid')" class="px-3.5 py-2 rounded-full bg-trail-bg hover:bg-trail-terracotta hover:text-white text-trail-ink text-xs font-bold transition">20K–40K</button>
+            <button onclick="filterTrails('ultra')" class="px-3.5 py-2 rounded-full bg-trail-bg hover:bg-trail-terracotta hover:text-white text-trail-ink text-xs font-bold transition">Ultra 50K+</button>
+            <button onclick="openGpxModal()" class="text-xs font-bold text-trail-terracotta hover:underline ml-1">Semua GPX →</button>
           </div>
         </div>
 
-        <!-- Right 3 Trail Cards -->
         <div id="trail-cards-grid" class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <!-- Route 1 -->
-          <div data-cat="short" onclick="downloadGPX('Tosari_Bromo_Ridge_14K.gpx', '14.2 KM', '+840 m')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden aspect-[4/3] sm:aspect-auto sm:min-h-[255px] bg-trail-forest flex flex-col justify-between p-5">
-            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=85" alt="Tosari Bromo Ridge" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#121A17] via-[#121A17]/25 to-transparent"></div>
-            <div class="relative z-10 flex justify-between items-center">
-              <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-white">14.2 KM • +840m</span>
-              <span class="w-8 h-8 rounded-full bg-white text-trail-ink flex items-center justify-center text-sm font-bold group-hover:bg-trail-terracotta group-hover:text-white transition">↓</span>
-            </div>
-            <div class="relative z-10">
-              <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">Tosari Ridge</h3>
-              <p class="text-xs text-white/80 mt-1">Single track kabut & punggungan Bromo.</p>
-            </div>
-          </div>
-
-          <!-- Route 2 -->
-          <div data-cat="mid" onclick="downloadGPX('Tretes_Arjuno_Ascent_25K.gpx', '25.0 KM', '+1,620 m')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden aspect-[4/3] sm:aspect-auto sm:min-h-[255px] bg-trail-forest flex flex-col justify-between p-5">
-            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85" alt="Tretes Arjuno Ascent" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#121A17] via-[#121A17]/25 to-transparent"></div>
-            <div class="relative z-10 flex justify-between items-center">
-              <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-white">25.0 KM • +1,620m</span>
-              <span class="w-8 h-8 rounded-full bg-white text-trail-ink flex items-center justify-center text-sm font-bold group-hover:bg-trail-terracotta group-hover:text-white transition">↓</span>
-            </div>
-            <div class="relative z-10">
-              <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">Arjuno Ascent</h3>
-              <p class="text-xs text-white/80 mt-1">Tanjakan teknikal batu & hutan pinus Tretes.</p>
-            </div>
-          </div>
-
-          <!-- Route 3 -->
-          <div data-cat="ultra" onclick="downloadGPX('Pasuruan_Ultra_Traverse_52K.gpx', '52.4 KM', '+3,150 m')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden aspect-[4/3] sm:aspect-auto sm:min-h-[255px] bg-trail-forest flex flex-col justify-between p-5">
-            <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=85" alt="Pasuruan Ultra Traverse" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#121A17] via-[#121A17]/25 to-transparent"></div>
-            <div class="relative z-10 flex justify-between items-center">
-              <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-white">52.4 KM • +3,150m</span>
-              <span class="w-8 h-8 rounded-full bg-white text-trail-ink flex items-center justify-center text-sm font-bold group-hover:bg-trail-terracotta group-hover:text-white transition">↓</span>
-            </div>
-            <div class="relative z-10">
-              <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">Ultra Traverse</h3>
-              <p class="text-xs text-white/80 mt-1">Lintas kaldera & simulasi ultra gunung.</p>
-            </div>
-          </div>
+          <!-- Diisi otomatis via JavaScript -->
         </div>
       </div>
     </section>
 
     <!-- 3. BENTO ROW 2: ELEVATION TRACKER + DARK COMMUNITY CARD -->
     <section id="community" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-      
-      <!-- Left Card: Elevation & Weekly Progress -->
       <div class="lg:col-span-6 bg-white rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 border border-trail-line shadow-sm flex flex-col justify-between">
         <div class="flex items-center gap-2.5 mb-5">
           <span class="w-2.5 h-2.5 rounded-full bg-trail-terracotta"></span>
@@ -280,7 +240,7 @@
             <button onclick="updateStatWidget('148 Pelari', 'ANGGOTA AKTIF PATRA', 'Terhubung di Strava Club')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl hover:bg-trail-bg font-semibold text-xs text-trail-muted text-left transition">
               <span>🏅</span> Strava Club
             </button>
-            <button onclick="openGalleryModal()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl hover:bg-trail-bg font-semibold text-xs text-trail-muted text-left transition">
+            <button onclick="switchView('docs')" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl hover:bg-trail-bg font-semibold text-xs text-trail-muted text-left transition">
               <span>📸</span> Dokumentasi
             </button>
           </div>
@@ -308,12 +268,11 @@
         </div>
       </div>
 
-      <!-- Right Dark Forest Card: Community & Jargon -->
       <div class="lg:col-span-6 bg-trail-forest rounded-[28px] sm:rounded-[32px] overflow-hidden grid grid-cols-1 sm:grid-cols-12 text-white shadow-sm">
         <div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div class="inline-block px-2.5 py-1 rounded-md bg-white/10 text-[10px] font-bold tracking-widest uppercase text-trail-terracotta mb-3">
-              GRADAK SAJA • PASURUAN
+              GRADAK SAJA • PASURUAN TRAIL RUN
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.15]">
               Latihan bareng, nanjak bareng, finis bareng.
@@ -325,7 +284,7 @@
 
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <button onclick="openJoinModal()" class="inline-flex items-center gap-2 bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full transition">
-              <span>Gabung Latihan</span>
+              <span>Daftar / Login Google</span>
               <span>→</span>
             </button>
             <button onclick="openOrgModal()" class="text-xs font-semibold text-white/80 hover:text-white underline">
@@ -353,10 +312,10 @@
 
           <div class="mt-5 pl-5">
             <p class="text-xs sm:text-sm text-trail-muted mb-5 leading-relaxed">
-              Jadwal *social trail run*, simulasi elevasi, dan pendampingan *race* resmi PATRA.
+              Jadwal *social trail run*, simulasi elevasi, dan pendampingan *race* resmi Pasuruan Trail Run.
             </p>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openGalleryModal()" class="px-4 py-2 rounded-full border border-trail-line hover:border-trail-ink text-xs font-bold text-trail-ink transition">Galeri Foto</button>
+              <button onclick="switchView('docs')" class="px-4 py-2 rounded-full border border-trail-line hover:border-trail-ink text-xs font-bold text-trail-ink transition">Lihat Dokumentasi</button>
               <button onclick="openJoinModal()" class="px-4 py-2 rounded-full bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs font-bold transition">Daftar Sesi →</button>
             </div>
           </div>
@@ -368,101 +327,171 @@
       </div>
     </section>
 
-    <!-- 5. BENTO ROW 4: TESTIMONI + OFFICIAL MERCH -->
-    <section id="merch" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-      
-      <!-- Testimoni -->
-      <div class="lg:col-span-6 bg-white rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 border border-trail-line shadow-sm flex flex-col justify-between">
-        <div class="flex items-center gap-2.5 mb-4">
-          <span class="w-2.5 h-2.5 rounded-full bg-trail-terracotta"></span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-trail-ink">Cerita dari jalur.</h2>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5">
-          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=85" alt="Anggota PATRA" class="w-20 h-20 sm:w-28 sm:h-32 rounded-2xl object-cover shrink-0">
-          <div>
-            <div class="text-2xl font-extrabold text-trail-terracotta leading-none mb-1">“</div>
-            <p id="quote-text" class="text-xs sm:text-sm text-trail-ink font-medium leading-relaxed">
-              Dulu lari 10K di aspal saja sudah ngos-ngosan. Sejak gabung latihan rutin PATRA di Tretes dan Tosari, finish 50K ultra gunung terasa jauh lebih terukur dan menyenangkan.
-            </p>
-            <div class="flex items-center justify-between mt-3">
-              <span id="quote-author" class="text-xs font-bold text-trail-muted">— Bagus Santoso, Ultra Finisher</span>
-              <div class="flex gap-1.5">
-                <button onclick="setQuote(0)" class="w-2.5 h-2.5 rounded-full bg-trail-terracotta"></button>
-                <button onclick="setQuote(1)" class="w-2.5 h-2.5 rounded-full bg-trail-line hover:bg-trail-terracotta"></button>
-                <button onclick="setQuote(2)" class="w-2.5 h-2.5 rounded-full bg-trail-line hover:bg-trail-terracotta"></button>
-              </div>
-            </div>
+    <!-- 5. BENTO ROW 4: OFFICIAL MERCHANDISE (Topi, Jaket, Kaos, Jersey, Sticker) -->
+    <section id="merch" class="bg-white rounded-[28px] sm:rounded-[32px] p-5 sm:p-9 border border-trail-line shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-trail-terracotta"></span>
+            <span class="text-xs font-bold uppercase tracking-widest text-trail-terracotta">OFFICIAL MERCHANDISE</span>
           </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-trail-ink mt-1">
+            PATRA Trail Running Collection.
+          </h2>
+        </div>
+        <button onclick="openCartModal()" class="w-fit inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-trail-forest text-white text-xs font-bold hover:bg-trail-terracotta transition">
+          <span>Buka Keranjang Belanja</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Showcase Banner Koleksi Asli -->
+      <div class="relative rounded-2xl overflow-hidden bg-trail-forest mb-6 border border-trail-line">
+        <img src="Patra%20Trail%20Running%20Merch%20Collection.png" 
+             onerror="this.src='https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1200&q=85'"
+             alt="Patra Trail Running Merch Collection" 
+             class="w-full max-h-[380px] object-cover object-center">
+        <div class="bg-trail-forest/95 px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/90">
+          <span class="font-bold">Edisi Resmi: Jersey • Kaos • Topi • Jaket Windbreaker • Sticker Pack</span>
+          <span class="text-trail-terracotta font-extrabold">GRADAK SAJA SERIES</span>
         </div>
       </div>
 
-      <!-- Merch & Archive Card -->
-      <div class="lg:col-span-6 relative rounded-[28px] sm:rounded-[32px] overflow-hidden bg-trail-moss min-h-[240px] p-6 sm:p-8 flex flex-col justify-between text-white shadow-sm">
-        <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85" alt="Merchandise PATRA" class="absolute inset-0 w-full h-full object-cover opacity-50">
-        <div class="absolute inset-0 bg-gradient-to-r from-[#121A17]/90 via-[#121A17]/65 to-transparent"></div>
-
-        <div class="relative z-10 max-w-sm">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-trail-terracotta">OFFICIAL GEAR</span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight mt-1">
-            Jersey resmi & perlengkapan PATRA.
-          </h2>
-          <p class="text-xs sm:text-sm text-white/80 mt-2">
-            Edisi terbatas dengan identitas GRADAK SAJA untuk menemani latihan dan hari lomba.
-          </p>
-        </div>
-
-        <div class="relative z-10 flex flex-wrap gap-2 mt-5">
-          <button onclick="openMerchModal()" class="px-4 py-2 rounded-full bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs font-bold transition">
-            Pesan Merch
-          </button>
-          <button onclick="openGalleryModal()" class="px-4 py-2 rounded-full bg-white text-trail-ink text-xs font-bold hover:bg-trail-bg transition">
-            Upload Foto
-          </button>
-          <button onclick="openGpxModal()" class="px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-xs font-bold hover:bg-white/25 transition">
-            GPX Library
-          </button>
-        </div>
+      <!-- 5 Item Merchandise Grid -->
+      <div id="merch-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Diisi otomatis via JavaScript -->
       </div>
     </section>
 
   </main>
 
-  <!-- ADMIN VIEW -->
-  <section id="main-admin" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8">
-    <div class="bg-white rounded-[28px] p-6 sm:p-8 border border-trail-line shadow-sm">
+  <!-- ==================== VIEW 2: TAB DOKUMENTASI FOTO EVENT ==================== -->
+  <section id="main-docs" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16 space-y-6">
+    <div class="bg-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-9 border border-trail-line shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-trail-terracotta">PATRA Admin Panel</span>
-          <h2 class="text-2xl font-extrabold text-trail-ink">Kelola Agenda & Konten</h2>
+          <span class="text-xs font-bold uppercase tracking-widest text-trail-terracotta">ARSIP VISUAL PASURUAN TRAIL RUN</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-trail-ink mt-1">Dokumentasi Kegiatan & Event</h2>
+          <p class="text-xs sm:text-sm text-trail-muted mt-1">Kumpulan momen terbaik pelari PATRA di setiap lintasan dan event resmi.</p>
         </div>
-        <button onclick="switchView('home')" class="px-4 py-2 rounded-full bg-trail-forest text-white text-xs font-semibold">← Kembali ke Beranda</button>
+        <button onclick="switchView('home')" class="px-4 py-2.5 rounded-full bg-trail-forest text-white text-xs font-bold">← Kembali ke Beranda</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="p-5 rounded-2xl bg-trail-bg">
-          <h3 class="font-bold text-sm mb-3">Tambah Agenda Event Baru</h3>
-          <div class="grid grid-cols-2 gap-2 mb-2.5">
-            <input id="admin-ev-month" type="text" placeholder="Bulan (JAN)" maxlength="3" class="px-3.5 py-2.5 rounded-xl bg-white border border-trail-line text-xs uppercase">
-            <input id="admin-ev-day" type="text" placeholder="Tgl (18)" maxlength="2" class="px-3.5 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+      <!-- Filter Kategori Event -->
+      <div id="docs-filter-bar" class="flex flex-wrap items-center gap-2 pb-5 border-b border-trail-line">
+        <!-- Diisi otomatis via JS -->
+      </div>
+
+      <!-- Grid Foto Dokumentasi -->
+      <div id="docs-photo-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-6">
+        <!-- Diisi otomatis via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: TAB ADMIN (DENGAN LOGIN KHUSUS) ==================== -->
+  <section id="main-admin" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-16">
+    
+    <!-- Layar Login Admin (Tampil jika belum login) -->
+    <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-[28px] p-6 sm:p-8 border border-trail-line shadow-md my-6">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-trail-forest text-white flex items-center justify-center mx-auto mb-3 text-xl">🔐</div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-trail-terracotta">AKSES TERBATAS</span>
+        <h2 class="text-2xl font-extrabold text-trail-ink mt-1">Login Admin PATRA</h2>
+        <p class="text-xs text-trail-muted mt-1">Masukkan kredensial pengurus untuk mengelola event, dokumentasi, dan file GPX.</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-trail-ink mb-1">Username</label>
+          <input id="admin-user-input" type="text" required placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl bg-trail-bg border border-trail-line text-sm focus:outline-none focus:border-trail-terracotta">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-trail-ink mb-1">Password</label>
+          <input id="admin-pass-input" type="password" required placeholder="Masukkan password" class="w-full px-4 py-3 rounded-xl bg-trail-bg border border-trail-line text-sm focus:outline-none focus:border-trail-terracotta">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-full bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-sm font-bold transition shadow-sm">
+          Masuk ke Dashboard Admin →
+        </button>
+      </form>
+    </div>
+
+    <!-- Dashboard Admin (Tampil setelah berhasil login) -->
+    <div id="admin-dashboard-box" class="hidden bg-white rounded-[28px] p-6 sm:p-8 border border-trail-line shadow-sm space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-trail-line">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">● TERAUTENTIKASI SEBAGAI ADMIN (PATRA)</span>
+          <h2 class="text-2xl font-extrabold text-trail-ink mt-0.5">Panel Kontrol Pasuruan Trail Run</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchView('home')" class="px-4 py-2 rounded-full bg-trail-bg text-trail-ink text-xs font-bold">Lihat Website</button>
+          <button onclick="handleAdminLogout()" class="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold">Logout Admin</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- 1. Form Input Event -->
+        <div class="p-5 rounded-2xl bg-trail-bg border border-trail-line flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-trail-terracotta mb-1">01. AGENDA LARI</div>
+            <h3 class="font-bold text-base text-trail-ink mb-3">Input Event Baru</h3>
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="admin-ev-month" type="text" placeholder="Bulan (JAN)" maxlength="3" class="px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs uppercase">
+                <input id="admin-ev-day" type="text" placeholder="Tgl (25)" maxlength="2" class="px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              </div>
+              <input id="admin-ev-title" type="text" placeholder="Nama Event (misal: Penanggungan Trail)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              <input id="admin-ev-loc" type="text" placeholder="Lokasi & Jarak (Trawas • 18 KM)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              <input id="admin-ev-img" type="url" placeholder="URL Foto Cover (opsional)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              <textarea id="admin-ev-desc" rows="2" placeholder="Deskripsi singkat event..." class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs"></textarea>
+            </div>
           </div>
-          <input id="admin-ev-title" type="text" placeholder="Nama Event (misal: Penanggungan Trail)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-trail-line text-xs mb-2.5">
-          <input id="admin-ev-loc" type="text" placeholder="Lokasi & Jarak (Trawas • 18 KM)" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-trail-line text-xs mb-2.5">
-          <textarea id="admin-ev-desc" rows="2" placeholder="Deskripsi singkat acara..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-trail-line text-xs mb-3"></textarea>
-          <button onclick="addCustomEvent()" class="w-full py-2.5 rounded-full bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs font-bold transition">Simpan Agenda</button>
+          <button onclick="addCustomEvent()" class="mt-4 w-full py-2.5 rounded-full bg-trail-forest hover:bg-trail-terracotta text-white text-xs font-bold transition">+ Simpan Event</button>
         </div>
 
-        <div class="p-5 rounded-2xl bg-trail-bg flex flex-col justify-between">
+        <!-- 2. Form Input Dokumentasi Event -->
+        <div class="p-5 rounded-2xl bg-trail-bg border border-trail-line flex flex-col justify-between">
           <div>
-            <h3 class="font-bold text-sm mb-2">Status Sistem</h3>
-            <p class="text-xs text-trail-muted leading-relaxed">
-              • Jargon Resmi: <strong>GRADAK SAJA</strong><br>
-              • WhatsApp Admin: <strong>6281334346473</strong><br>
-              • Sinkronisasi Cloud: <strong>Supabase Active</strong>
-            </p>
+            <div class="text-xs font-extrabold uppercase text-trail-terracotta mb-1">02. GALERI FOTO</div>
+            <h3 class="font-bold text-base text-trail-ink mb-3">Upload Dokumentasi Event</h3>
+            <div class="space-y-2.5">
+              <input id="admin-doc-event" type="text" placeholder="Nama Event (misal: Bromo Social Run)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              <input id="admin-doc-caption" type="text" placeholder="Keterangan Foto (misal: Puncak Penanjakan)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              <label class="block w-full p-4 rounded-xl bg-white border border-dashed border-trail-terracotta text-center cursor-pointer hover:bg-orange-50/50 transition">
+                <span id="admin-doc-filename" class="text-xs font-bold text-trail-ink">Pilih File Foto (JPG/PNG)</span>
+                <input id="admin-doc-file" type="file" accept="image/*" onchange="document.getElementById('admin-doc-filename').textContent = this.files[0]?.name || 'Pilih File Foto'" class="hidden">
+              </label>
+            </div>
           </div>
-          <button onclick="resetLocalData()" class="mt-4 w-fit px-4 py-2 rounded-full border border-red-300 text-red-600 text-xs font-semibold hover:bg-red-50">Reset Cache Lokal</button>
+          <button onclick="addCustomDocPhoto()" class="mt-4 w-full py-2.5 rounded-full bg-trail-forest hover:bg-trail-terracotta text-white text-xs font-bold transition">+ Upload ke Dokumentasi</button>
         </div>
+
+        <!-- 3. Form Input File GPX -->
+        <div class="p-5 rounded-2xl bg-trail-bg border border-trail-line flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-extrabold uppercase text-trail-terracotta mb-1">03. NAVIGASI RUTE</div>
+            <h3 class="font-bold text-base text-trail-ink mb-3">Input File GPX Baru</h3>
+            <div class="space-y-2.5">
+              <input id="admin-gpx-name" type="text" placeholder="Nama Jalur (misal: Tutur Nongkojajar 20K)" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="admin-gpx-dist" type="text" placeholder="Jarak (20.5 KM)" class="px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+                <input id="admin-gpx-elev" type="text" placeholder="Elevasi (+1,120m)" class="px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+              </div>
+              <select id="admin-gpx-cat" class="w-full px-3 py-2.5 rounded-xl bg-white border border-trail-line text-xs">
+                <option value="short">Kategori: &lt; 20K (Short Trail)</option>
+                <option value="mid">Kategori: 20K – 40K (Mid Trail)</option>
+                <option value="ultra">Kategori: 50K+ (Ultra Trail)</option>
+              </select>
+              <label class="block w-full p-3 rounded-xl bg-white border border-dashed border-trail-line text-center cursor-pointer hover:border-trail-terracotta transition">
+                <span id="admin-gpx-filename" class="text-xs font-semibold text-trail-muted">Pilih File .GPX (Opsional)</span>
+                <input id="admin-gpx-file" type="file" accept=".gpx,application/gpx+xml" onchange="document.getElementById('admin-gpx-filename').textContent = this.files[0]?.name || 'Pilih File .GPX'" class="hidden">
+              </label>
+            </div>
+          </div>
+          <button onclick="addCustomGPX()" class="mt-4 w-full py-2.5 rounded-full bg-trail-terracotta hover:bg-trail-terracottaDark text-white text-xs font-bold transition">+ Publikasikan Jalur GPX</button>
+        </div>
+
       </div>
     </div>
   </section>
@@ -471,13 +500,13 @@
   <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
     <div class="bg-trail-forest text-white rounded-[24px] px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4">
-        <span class="font-condensed font-bold tracking-wider text-lg">PATRA — GRADAK SAJA</span>
+        <span class="font-condensed font-bold tracking-wider text-lg">PATRA — PASURUAN TRAIL RUN • GRADAK SAJA</span>
         <span class="hidden sm:inline-block h-4 w-[1px] bg-white/20"></span>
         <div class="flex items-center gap-4 text-xs text-white/75">
-          <a href="#trails" class="hover:text-white">Trails</a>
-          <a href="#events" class="hover:text-white">Events</a>
+          <button onclick="switchView('home')" class="hover:text-white">Beranda</button>
+          <button onclick="switchView('docs')" class="hover:text-white">Dokumentasi</button>
           <button onclick="openOrgModal()" class="hover:text-white">Pengurus</button>
-          <button onclick="openMerchModal()" class="hover:text-white">Merch</button>
+          <button onclick="switchView('admin')" class="hover:text-white">Admin</button>
         </div>
       </div>
 
@@ -489,7 +518,7 @@
   </footer>
 
   <!-- MODAL CONTAINER -->
-  <div id="modal-backdrop" onclick="closeModal()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-backdrop" onclick="closeModal()" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="bg-white rounded-[28px] max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modal-title" class="text-xl font-extrabold text-trail-ink">Judul</h3>
@@ -503,9 +532,11 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-trail-forest text-white text-xs font-semibold px-4 py-3 rounded-full shadow-lg border border-white/10"></div>
 
   <script>
+    // ================= KONFIGURASI SUPABASE & ADMIN =================
     const SUPABASE_URL = 'https://nfbngtwqrbaiuqqapqjl.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5mYm5ndHdxcmJhaXVxcWFwcWpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNzgwNDYsImV4cCI6MjEwOTg1NDA0Nn0.NfoXBx5o4qU00-7t_YuHrnJYIZgG6c-T3C8f-cc6G-A';
     const ADMIN_WA = '6281334346473';
+    const ADMIN_CRED = { user: 'patra', pass: 'lestaricloudy' };
 
     let supabaseClient = null;
     try {
@@ -514,13 +545,50 @@
       }
     } catch (e) {}
 
+    // ================= DATA DEFAULT =================
+    const defaultTrails = [
+      {
+        id: 'gpx-1',
+        name: 'Tosari Ridge',
+        filename: 'Tosari_Bromo_Ridge_14K.gpx',
+        dist: '14.2 KM',
+        elev: '+840m',
+        cat: 'short',
+        desc: 'Single track kabut & punggungan Bromo.',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=85',
+        gpxContent: ''
+      },
+      {
+        id: 'gpx-2',
+        name: 'Arjuno Ascent',
+        filename: 'Tretes_Arjuno_Ascent_25K.gpx',
+        dist: '25.0 KM',
+        elev: '+1,620m',
+        cat: 'mid',
+        desc: 'Tanjakan teknikal batu & hutan pinus Tretes.',
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85',
+        gpxContent: ''
+      },
+      {
+        id: 'gpx-3',
+        name: 'Ultra Traverse',
+        filename: 'Pasuruan_Ultra_Traverse_52K.gpx',
+        dist: '52.4 KM',
+        elev: '+3,150m',
+        cat: 'ultra',
+        desc: 'Lintas kaldera & simulasi ultra gunung.',
+        img: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=85',
+        gpxContent: ''
+      }
+    ];
+
     const defaultEvents = [
       {
         month: 'DES',
         day: '14',
         title: 'Bromo Social Run',
         location: 'Tosari • 15 KM',
-        desc: 'Lari santai menyongsong matahari terbit di kaldera Bromo dengan pace ramah pemula. Gradak saja!',
+        desc: 'Lari santai menyongsong matahari terbit di kaldera Bromo. Gradak saja!',
         img: 'https://images.unsplash.com/photo-1502224562085-639556652f33?auto=format&fit=crop&w=800&q=85'
       },
       {
@@ -541,52 +609,179 @@
       }
     ];
 
+    const defaultDocs = [
+      {
+        event: 'Bromo Social Run',
+        caption: 'Sunrise Ridge Tosari — Pasuruan Trail Run',
+        img: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=85'
+      },
+      {
+        event: 'Arjuno Vertical',
+        caption: 'Tanjakan Hutan Pinus Tretes',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=85'
+      },
+      {
+        event: 'Trail Clinic & Camp',
+        caption: 'Sesi Briefing & Cek Perlengkapan Wajib',
+        img: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=800&q=85'
+      },
+      {
+        event: 'Bromo Social Run',
+        caption: 'Finis Kaldera — Gradak Saja!',
+        img: 'https://images.unsplash.com/photo-1502224562085-639556652f33?auto=format&fit=crop&w=800&q=85'
+      }
+    ];
+
+    // 5 Item Merchandise Lengkap dengan Posisi Fokus Gambar Koleksi
     const merchItems = [
-      { id: 'jersey-pro', name: 'PATRA Pro Trail Jersey — Gradak Saja', price: 245000, desc: 'Bahan ultralight breathable quick-dry, motif kontur Bromo.' },
-      { id: 'cap-5panel', name: 'PATRA 5-Panel Running Cap', price: 135000, desc: 'Ringan, anti-UV, dan cepat menyerap keringat.' },
-      { id: 'vest-flask', name: 'PATRA Soft Flask 500ml', price: 110000, desc: 'BPA-Free TPU, katup gigit aliran tinggi.' }
+      {
+        id: 'merch-jersey',
+        name: 'PATRA Pro Trail Jersey',
+        price: 245000,
+        desc: 'Fullprint motif gunung & kontur, dry-fit ultralight.',
+        imgPos: 'object-left-bottom'
+      },
+      {
+        id: 'merch-kaos',
+        name: 'PATRA Cotton Trail Tee',
+        price: 155000,
+        desc: 'Kaos hitam combed 24s sablon Gradak Saja.',
+        imgPos: 'object-center'
+      },
+      {
+        id: 'merch-topi',
+        name: 'PATRA Trucker / Trail Cap',
+        price: 135000,
+        desc: 'Topi hitam aksen kontur toska & bordir PATRA.',
+        imgPos: 'object-top'
+      },
+      {
+        id: 'merch-jaket',
+        name: 'PATRA Mountain Windbreaker',
+        price: 365000,
+        desc: 'Jaket hoodie tahan angin & gerimis puncak.',
+        imgPos: 'object-right-top'
+      },
+      {
+        id: 'merch-sticker',
+        name: 'PATRA Vinyl Sticker Pack',
+        price: 35000,
+        desc: 'Set 5 stiker vinyl tahan air (Gradak Saja & Logo).',
+        imgPos: 'object-right-bottom'
+      }
     ];
 
-    const quotes = [
-      { text: "Dulu lari 10K di aspal saja sudah ngos-ngosan. Sejak gabung latihan rutin PATRA di Tretes dan Tosari, finish 50K ultra gunung terasa jauh lebih terukur. Gradak saja!", author: "— Bagus Santoso, Ultra Finisher" },
-      { text: "Rute GPX yang dibagikan PATRA sangat membantu saat latihan mandiri di jalur Penanggungan dan Arjuno. Komunitasnya suportif untuk pelari pemula sekalipun.", author: "— Nadya Kartika, Trail Runner" },
-      { text: "Bukan cuma soal pace atau podium, tapi kebersamaan saat summit dan ngopi bareng setelah turun gunung yang bikin selalu kangen jadwal lari PATRA.", author: "— Dimas Aditya, Member PATRA" }
-    ];
-
+    let trailsList = JSON.parse(localStorage.getItem('patra_trails') || 'null') || [...defaultTrails];
     let eventsList = JSON.parse(localStorage.getItem('patra_events') || 'null') || [...defaultEvents];
+    let docsList = JSON.parse(localStorage.getItem('patra_docs') || 'null') || [...defaultDocs];
     let cart = JSON.parse(localStorage.getItem('patra_cart') || '[]');
-    let customPhotos = JSON.parse(localStorage.getItem('patra_photos') || '[]');
+    let isAdminLoggedIn = sessionStorage.getItem('patra_admin_auth') === 'true';
+    let currentDocFilter = 'ALL';
 
+    // ================= GOOGLE AUTH (SUPABASE OAUTH) =================
+    async function loginWithGoogle() {
+      if (!supabaseClient) {
+        showToast('Koneksi Supabase belum siap.');
+        return;
+      }
+      showToast('Mengalihkan ke Login Google...');
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+      if (error) {
+        alert('Login Google gagal: ' + error.message + '\nPastikan Google Provider sudah diaktifkan di dashboard Supabase.');
+      }
+    }
+
+    async function checkGoogleSession() {
+      if (!supabaseClient) return;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const badge = document.getElementById('user-session-badge');
+      const nameEl = document.getElementById('user-session-name');
+      if (session && session.user) {
+        const fullName = session.user.user_metadata?.full_name || session.user.email.split('@')[0];
+        nameEl.textContent = fullName;
+        badge.classList.remove('hidden');
+        badge.classList.add('flex');
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      }
+    }
+
+    async function logoutGoogleUser() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      checkGoogleSession();
+      showToast('Anda telah keluar dari akun Google.');
+    }
+
+    // ================= SINKRONISASI DATA SUPABASE =================
     async function syncFromSupabase() {
       if (!supabaseClient) return;
       try {
-        const { data: evData, error: evErr } = await supabaseClient
-          .from('patra_events')
-          .select('*')
-          .order('id', { ascending: false });
-
-        if (!evErr && evData && evData.length > 0) {
+        const { data: evData } = await supabaseClient.from('patra_events').select('*').order('id', { ascending: false });
+        if (evData && evData.length > 0) {
           eventsList = evData.map(item => ({
             month: item.month || 'DES',
             day: item.day || '28',
             title: item.title,
             location: item.location,
-            desc: item.description || item.desc || '',
+            desc: item.description || '',
             img: item.image_url || 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=85'
           }));
           renderEvents();
         }
 
-        const { data: galData, error: galErr } = await supabaseClient
-          .from('patra_gallery')
-          .select('image_url')
-          .order('id', { ascending: false })
-          .limit(8);
+        const { data: galData } = await supabaseClient.from('patra_gallery').select('*').order('id', { ascending: false });
+        if (galData && galData.length > 0) {
+          docsList = galData.map(g => ({
+            event: g.event_name || 'Event PATRA',
+            caption: g.caption || 'Dokumentasi Pasuruan Trail Run',
+            img: g.image_url
+          }));
+          renderDocs();
+        }
 
-        if (!galErr && galData && galData.length > 0) {
-          customPhotos = galData.map(g => g.image_url);
+        const { data: gpxData } = await supabaseClient.from('patra_gpx').select('*').order('id', { ascending: false });
+        if (gpxData && gpxData.length > 0) {
+          trailsList = gpxData.map(r => ({
+            id: 'gpx-' + r.id,
+            name: r.name,
+            filename: r.filename || `${r.name.replace(/\s+/g, '_')}.gpx`,
+            dist: r.distance,
+            elev: r.elevation,
+            cat: r.category || 'mid',
+            desc: r.description || 'Rute resmi Pasuruan Trail Run.',
+            img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=85',
+            gpxContent: r.gpx_content || ''
+          }));
+          renderTrails();
         }
       } catch (err) {}
+    }
+
+    // ================= RENDER SECTIONS =================
+    function renderTrails() {
+      const grid = document.getElementById('trail-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = trailsList.slice(0, 3).map(t => `
+        <div data-cat="${t.cat}" onclick="downloadGPXById('${t.id}')" class="bento-card cursor-pointer group relative rounded-[22px] overflow-hidden aspect-[4/3] sm:aspect-auto sm:min-h-[255px] bg-trail-forest flex flex-col justify-between p-5">
+          <img src="${t.img}" alt="${t.name}" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#121A17] via-[#121A17]/25 to-transparent"></div>
+          <div class="relative z-10 flex justify-between items-center">
+            <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md text-[11px] font-bold text-white">${t.dist} • ${t.elev}</span>
+            <span class="w-8 h-8 rounded-full bg-white text-trail-ink flex items-center justify-center text-sm font-bold group-hover:bg-trail-terracotta group-hover:text-white transition">↓</span>
+          </div>
+          <div class="relative z-10">
+            <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">${t.name}</h3>
+            <p class="text-xs text-white/80 mt-1">${t.desc}</p>
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderEvents() {
@@ -612,84 +807,303 @@
       `).join('');
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3000);
+    function renderMerch() {
+      const grid = document.getElementById('merch-grid');
+      if (!grid) return;
+      grid.innerHTML = merchItems.map(m => `
+        <div class="bento-card rounded-2xl bg-trail-bg border border-trail-line overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="aspect-square bg-trail-forest overflow-hidden relative">
+              <img src="Patra%20Trail%20Running%20Merch%20Collection.png" 
+                   onerror="this.src='https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=85'"
+                   alt="${m.name}" 
+                   class="w-full h-full object-cover ${m.imgPos} scale-125">
+            </div>
+            <div class="p-4">
+              <h3 class="font-bold text-sm text-trail-ink leading-snug">${m.name}</h3>
+              <p class="text-[11px] text-trail-muted mt-1 leading-relaxed">${m.desc}</p>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-trail-terracotta">Rp ${m.price.toLocaleString('id-ID')}</span>
+            <button onclick="addToCart('${m.id}')" class="px-3 py-1.5 rounded-full bg-trail-forest hover:bg-trail-terracotta text-white text-[11px] font-bold transition">+ Keranjang</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function openModal(title, htmlContent) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = htmlContent;
-      document.getElementById('modal-backdrop').classList.remove('hidden');
+    function renderDocs() {
+      const filterBar = document.getElementById('docs-filter-bar');
+      const grid = document.getElementById('docs-photo-grid');
+      if (!filterBar || !grid) return;
+
+      const uniqueEvents = ['ALL', ...new Set(docsList.map(d => d.event))];
+      filterBar.innerHTML = uniqueEvents.map(evName => `
+        <button onclick="setDocFilter('${evName.replace(/'/g, "\\'")}')" 
+                class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${currentDocFilter === evName ? 'bg-trail-terracotta text-white' : 'bg-trail-bg text-trail-ink hover:bg-trail-forest hover:text-white'}">
+          ${evName === 'ALL' ? 'Semua Event' : evName}
+        </button>
+      `).join('');
+
+      const filtered = currentDocFilter === 'ALL' ? docsList : docsList.filter(d => d.event === currentDocFilter);
+      grid.innerHTML = filtered.map(item => `
+        <div onclick="openPhotoLightbox('${item.img}', '${item.event.replace(/'/g, "\\'")}', '${item.caption.replace(/'/g, "\\'")}')" class="group cursor-pointer rounded-2xl overflow-hidden bg-trail-forest relative aspect-square border border-trail-line">
+          <img src="${item.img}" alt="${item.caption}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-3">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-trail-terracotta">${item.event}</span>
+            <p class="text-xs font-semibold text-white line-clamp-2 leading-snug mt-0.5">${item.caption}</p>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function closeModal() {
-      document.getElementById('modal-backdrop').classList.add('hidden');
+    function setDocFilter(evName) {
+      currentDocFilter = evName;
+      renderDocs();
     }
 
+    function openPhotoLightbox(img, eventName, caption) {
+      openModal(eventName, `
+        <img src="${img}" class="w-full rounded-2xl max-h-[60vh] object-contain bg-trail-forest">
+        <p class="text-xs font-semibold text-trail-ink">${caption}</p>
+      `);
+    }
+
+    // ================= NAVIGATION & ADMIN AUTH =================
     function switchView(view) {
       document.getElementById('main-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('main-docs').classList.toggle('hidden', view !== 'docs');
       document.getElementById('main-admin').classList.toggle('hidden', view !== 'admin');
+
+      if (view === 'docs') renderDocs();
+      if (view === 'admin') updateAdminAuthUI();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function updateAdminAuthUI() {
+      document.getElementById('admin-login-box').classList.toggle('hidden', isAdminLoggedIn);
+      document.getElementById('admin-dashboard-box').classList.toggle('hidden', !isAdminLoggedIn);
+      document.getElementById('admin-lock-icon').textContent = isAdminLoggedIn ? '🔓' : '🔒';
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('admin-user-input').value.trim();
+      const p = document.getElementById('admin-pass-input').value;
+
+      if (u === ADMIN_CRED.user && p === ADMIN_CRED.pass) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem('patra_admin_auth', 'true');
+        updateAdminAuthUI();
+        showToast('Login Admin berhasil! Selamat datang.');
+      } else {
+        alert('Username atau Password Admin salah!');
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem('patra_admin_auth');
+      updateAdminAuthUI();
+      showToast('Anda telah keluar dari mode Admin.');
+    }
+
+    // ================= ADMIN INPUT HANDLERS =================
+    async function addCustomEvent() {
+      if (!isAdminLoggedIn) return;
+      const month = (document.getElementById('admin-ev-month').value || 'JAN').toUpperCase();
+      const day = document.getElementById('admin-ev-day').value || '25';
+      const title = document.getElementById('admin-ev-title').value.trim();
+      const loc = document.getElementById('admin-ev-loc').value.trim();
+      const imgUrl = document.getElementById('admin-ev-img').value.trim() || 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=85';
+      const desc = document.getElementById('admin-ev-desc').value.trim() || 'Agenda lari bersama Pasuruan Trail Run. Gradak Saja!';
+
+      if (!title || !loc) return showToast('Lengkapi nama event dan lokasi!');
+
+      const newEv = { month, day, title, location: loc, desc, img: imgUrl };
+      eventsList.unshift(newEv);
+      localStorage.setItem('patra_events', JSON.stringify(eventsList));
+      renderEvents();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('patra_events').insert([{
+            month, day, title, location: loc, description: desc, image_url: imgUrl
+          }]);
+        } catch (err) {}
+      }
+
+      document.getElementById('admin-ev-title').value = '';
+      document.getElementById('admin-ev-loc').value = '';
+      document.getElementById('admin-ev-desc').value = '';
+      showToast('Event baru berhasil dipublikasikan!');
+    }
+
+    function addCustomDocPhoto() {
+      if (!isAdminLoggedIn) return;
+      const eventName = document.getElementById('admin-doc-event').value.trim() || 'Event PATRA';
+      const caption = document.getElementById('admin-doc-caption').value.trim() || 'Dokumentasi Pasuruan Trail Run';
+      const fileInput = document.getElementById('admin-doc-file');
+      const file = fileInput.files[0];
+
+      if (!file) return showToast('Pilih file foto terlebih dahulu!');
+
+      const reader = new FileReader();
+      reader.onload = async function(evt) {
+        const dataUrl = evt.target.result;
+        docsList.unshift({ event: eventName, caption, img: dataUrl });
+        localStorage.setItem('patra_docs', JSON.stringify(docsList.slice(0, 20)));
+
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from('patra_gallery').insert([{
+              event_name: eventName,
+              caption: caption,
+              image_url: dataUrl
+            }]);
+          } catch (err) {}
+        }
+
+        fileInput.value = '';
+        document.getElementById('admin-doc-filename').textContent = 'Pilih File Foto (JPG/PNG)';
+        showToast('Foto dokumentasi berhasil ditambahkan!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addCustomGPX() {
+      if (!isAdminLoggedIn) return;
+      const name = document.getElementById('admin-gpx-name').value.trim();
+      const dist = document.getElementById('admin-gpx-dist').value.trim() || '15.0 KM';
+      const elev = document.getElementById('admin-gpx-elev').value.trim() || '+800m';
+      const cat = document.getElementById('admin-gpx-cat').value;
+      const fileInput = document.getElementById('admin-gpx-file');
+      const file = fileInput.files[0];
+
+      if (!name) return showToast('Isi nama jalur GPX!');
+
+      const saveGpxItem = async (rawXml, customFilename) => {
+        const fname = customFilename || `${name.replace(/\s+/g, '_')}.gpx`;
+        const newTrail = {
+          id: 'gpx-' + Date.now(),
+          name,
+          filename: fname,
+          dist,
+          elev,
+          cat,
+          desc: `Jalur resmi PATRA (${dist}, EG ${elev}).`,
+          img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=85',
+          gpxContent: rawXml
+        };
+
+        trailsList.unshift(newTrail);
+        localStorage.setItem('patra_trails', JSON.stringify(trailsList));
+        renderTrails();
+
+        if (supabaseClient) {
+          try {
+            await supabaseClient.from('patra_gpx').insert([{
+              name, filename: fname, distance: dist, elevation: elev, category: cat, gpx_content: rawXml
+            }]);
+          } catch (err) {}
+        }
+
+        document.getElementById('admin-gpx-name').value = '';
+        fileInput.value = '';
+        document.getElementById('admin-gpx-filename').textContent = 'Pilih File .GPX (Opsional)';
+        showToast('Jalur GPX berhasil ditambahkan!');
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => saveGpxItem(e.target.result, file.name);
+        reader.readAsText(file);
+      } else {
+        saveGpxItem('', '');
+      }
+    }
+
+    // ================= GPX DOWNLOAD & FILTER =================
     function filterTrails(cat) {
       const cards = document.querySelectorAll('#trail-cards-grid > div');
-      cards.forEach(c => {
-        c.classList.toggle('hidden', !(cat === 'all' || c.dataset.cat === cat));
-      });
+      cards.forEach(c => c.classList.toggle('hidden', !(cat === 'all' || c.dataset.cat === cat)));
     }
 
-    function updateStatWidget(val, label, sub) {
-      document.getElementById('stat-value').textContent = val;
-      document.getElementById('stat-label').textContent = label;
-      document.getElementById('stat-sub').textContent = sub;
-    }
-
-    function setQuote(idx) {
-      document.getElementById('quote-text').textContent = quotes[idx].text;
-      document.getElementById('quote-author').textContent = quotes[idx].author;
-    }
-
-    function downloadGPX(filename, dist, elev) {
-      const gpxData = `<?xml version="1.0" encoding="UTF-8"?>
+    function downloadGPXById(id) {
+      const item = trailsList.find(t => t.id === id) || trailsList[0];
+      const xml = item.gpxContent || `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="PATRA Pasuruan Trail Run - GRADAK SAJA">
-  <metadata><name>${filename}</name><desc>Jarak: ${dist}, Elevasi: ${elev}</desc></metadata>
-  <trk><name>${filename}</name><trkseg>
+  <metadata><name>${item.name}</name><desc>Jarak: ${item.dist}, Elevasi: ${item.elev}</desc></metadata>
+  <trk><name>${item.name}</name><trkseg>
     <trkpt lat="-7.942493" lon="112.953012"><ele>2329</ele></trkpt>
     <trkpt lat="-7.938120" lon="112.958410"><ele>2580</ele></trkpt>
   </trkseg></trk>
 </gpx>`;
-      const blob = new Blob([gpxData], { type: 'application/gpx+xml' });
+      const blob = new Blob([xml], { type: 'application/gpx+xml' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = item.filename;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`Mengunduh GPX: ${filename}`);
+      showToast(`Mengunduh GPX: ${item.filename}`);
     }
 
     function openGpxModal() {
-      openModal('Jalur GPX Resmi PATRA', `
-        <p class="text-xs">Klik rute di bawah untuk mengunduh file <code>.gpx</code> ke jam tangan GPS atau ponsel Anda:</p>
-        <div class="space-y-2.5">
-          <div class="p-3.5 rounded-2xl bg-trail-bg flex items-center justify-between">
-            <div><div class="font-bold text-trail-ink">Tosari - Bromo Ridge</div><div class="text-xs">14.2 KM • Elevation Gain +840m</div></div>
-            <button onclick="downloadGPX('Tosari_Bromo_Ridge_14K.gpx','14.2 KM','+840m')" class="px-3.5 py-1.5 rounded-full bg-trail-terracotta text-white text-xs font-bold">Unduh GPX</button>
+      const listHtml = trailsList.map(t => `
+        <div class="p-3.5 rounded-2xl bg-trail-bg flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-trail-ink">${t.name}</div>
+            <div class="text-xs">${t.dist} • Elevation Gain ${t.elev}</div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-trail-bg flex items-center justify-between">
-            <div><div class="font-bold text-trail-ink">Tretes - Arjuno Ascent</div><div class="text-xs">25.0 KM • Elevation Gain +1,620m</div></div>
-            <button onclick="downloadGPX('Tretes_Arjuno_Ascent_25K.gpx','25.0 KM','+1,620m')" class="px-3.5 py-1.5 rounded-full bg-trail-terracotta text-white text-xs font-bold">Unduh GPX</button>
+          <button onclick="downloadGPXById('${t.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full bg-trail-terracotta text-white text-xs font-bold">Unduh GPX</button>
+        </div>
+      `).join('');
+      openModal('Semua Jalur GPX PATRA', `<div class="space-y-2.5">${listHtml}</div>`);
+    }
+
+    // ================= MODALS: JOIN (GOOGLE + WA), PENGURUS, CART =================
+    function openJoinModal() {
+      openModal('Gabung Pasuruan Trail Run', `
+        <div class="space-y-4">
+          <!-- Tombol Register / Login dengan Google -->
+          <button onclick="loginWithGoogle()" class="w-full py-3 px-4 rounded-full bg-white border-2 border-trail-line hover:border-trail-ink text-trail-ink font-bold text-xs flex items-center justify-center gap-2.5 transition shadow-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.25 0-6-2.19-6.98-5.14H1.01v3.14C3.05 21.2 7.24 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.02 14.03c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.17H1.01C.37 7.45 0 8.89 0 10.42s.37 2.97 1.01 4.25l4.01-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.83l4.01 3.14c.98-2.95 3.73-5.22 6.98-5.22Z"/>
+            </svg>
+            <span>Daftar / Masuk dengan Akun Google</span>
+          </button>
+
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-trail-line"></div>
+            <span class="flex-shrink mx-3 text-[11px] font-semibold text-trail-muted">ATAU DAFTAR VIA WHATSAPP</span>
+            <div class="flex-grow border-t border-trail-line"></div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-trail-bg flex items-center justify-between">
-            <div><div class="font-bold text-trail-ink">Pasuruan Ultra Traverse</div><div class="text-xs">52.4 KM • Elevation Gain +3,150m</div></div>
-            <button onclick="downloadGPX('Pasuruan_Ultra_Traverse_52K.gpx','52.4 KM','+3,150m')" class="px-3.5 py-1.5 rounded-full bg-trail-terracotta text-white text-xs font-bold">Unduh GPX</button>
+
+          <div class="space-y-2.5">
+            <input id="join-name" type="text" placeholder="Nama Lengkap" class="w-full px-4 py-2.5 rounded-xl border border-trail-line text-trail-ink text-xs">
+            <input id="join-dom" type="text" placeholder="Domisili (misal: Pasuruan Kota / Pandaan / Bangil)" class="w-full px-4 py-2.5 rounded-xl border border-trail-line text-trail-ink text-xs">
+            <select id="join-exp" class="w-full px-4 py-2.5 rounded-xl border border-trail-line text-trail-ink text-xs">
+              <option value="Pemula (Road ke Trail)">Pemula (Baru pindah dari Road ke Trail)</option>
+              <option value="Menengah (15K - 30K)">Menengah (Terbiasa 15K - 30K)</option>
+              <option value="Ultra Trail (50K+)">Ultra Trail (50K+)</option>
+            </select>
+            <button onclick="submitJoinWA()" class="w-full py-3 rounded-full bg-trail-terracotta text-white font-bold text-xs">Kirim Pendaftaran ke WhatsApp →</button>
           </div>
         </div>
       `);
+    }
+
+    function submitJoinWA() {
+      const name = document.getElementById('join-name').value || 'Pelari Baru';
+      const dom = document.getElementById('join-dom').value || 'Pasuruan';
+      const exp = document.getElementById('join-exp').value;
+      const text = encodeURIComponent(`Halo Admin PATRA (Pasuruan Trail Run)! Gradak Saja! Saya ingin bergabung latihan bersama.\nNama: ${name}\nDomisili: ${dom}\nKategori: ${exp}`);
+      window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, '_blank');
+      closeModal();
     }
 
     function openOrgModal() {
@@ -728,38 +1142,6 @@
       `);
     }
 
-    function openHistoryModal() {
-      openModal('Tentang PATRA — GRADAK SAJA', `
-        <p class="leading-relaxed"><strong>PATRA (Pasuruan Trail Run)</strong> adalah wadah kebersamaan para penggiat lari lintas alam di Pasuruan dengan semangat khas: <strong>GRADAK SAJA</strong> — berani melangkah, menaklukkan tanjakan, dan saling menjaga hingga garis finis.</p>
-        <p class="leading-relaxed">Kami rutin mengadakan latihan akhir pekan di kawasan Bromo, Tretes, Prigen, hingga Penanggungan.</p>
-      `);
-    }
-
-    function openJoinModal() {
-      openModal('Gabung Komunitas PATRA', `
-        <p class="text-xs">Isi data singkat untuk terhubung ke grup koordinasi lari mingguan PATRA via WhatsApp:</p>
-        <div class="space-y-3">
-          <input id="join-name" type="text" placeholder="Nama Lengkap" class="w-full px-4 py-2.5 rounded-xl border border-trail-line text-trail-ink text-xs">
-          <input id="join-dom" type="text" placeholder="Domisili (misal: Pasuruan Kota / Pandaan / Bangil)" class="w-full px-4 py-2.5 rounded-xl border border-trail-line text-trail-ink text-xs">
-          <select id="join-exp" class="w-full px-4 py-2.5 rounded-xl border border-trail-line text-trail-ink text-xs">
-            <option value="Pemula (Road ke Trail)">Pemula (Baru pindah dari Road ke Trail)</option>
-            <option value="Menengah (15K - 30K)">Menengah (Terbiasa 15K - 30K)</option>
-            <option value="Ultra Trail (50K+)">Ultra Trail (50K+)</option>
-          </select>
-          <button onclick="submitJoinWA()" class="w-full py-3 rounded-full bg-trail-terracotta text-white font-bold text-xs">Kirim Pendaftaran ke WhatsApp →</button>
-        </div>
-      `);
-    }
-
-    function submitJoinWA() {
-      const name = document.getElementById('join-name').value || 'Pelari Baru';
-      const dom = document.getElementById('join-dom').value || 'Pasuruan';
-      const exp = document.getElementById('join-exp').value;
-      const text = encodeURIComponent(`Halo Admin PATRA! Gradak Saja! Saya ingin bergabung latihan bersama.\nNama: ${name}\nDomisili: ${dom}\nKategori: ${exp}`);
-      window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, '_blank');
-      closeModal();
-    }
-
     function openEventDetail(title, meta, desc) {
       openModal(title, `
         <div class="inline-block px-3 py-1 rounded-full bg-orange-100 text-trail-terracotta text-xs font-bold">${meta}</div>
@@ -768,45 +1150,7 @@
       `);
     }
 
-    function openGalleryModal() {
-      const photosHtml = customPhotos.map(src => `<img src="${src}" class="w-full aspect-square object-cover rounded-xl">`).join('');
-      openModal('Dokumentasi Ekspedisi PATRA', `
-        <div class="flex items-center justify-between bg-trail-bg p-3 rounded-2xl">
-          <span class="text-xs font-semibold text-trail-ink">Unggah foto lari PATRA:</span>
-          <label class="cursor-pointer px-3.5 py-1.5 rounded-full bg-trail-terracotta text-white text-xs font-bold">
-            + Pilih Foto
-            <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
-          </label>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-2">
-          <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=600&q=85" class="w-full aspect-square object-cover rounded-xl">
-          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=85" class="w-full aspect-square object-cover rounded-xl">
-          ${photosHtml}
-        </div>
-      `);
-    }
-
-    function handlePhotoUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async function(evt) {
-        const dataUrl = evt.target.result;
-        customPhotos.unshift(dataUrl);
-        localStorage.setItem('patra_photos', JSON.stringify(customPhotos.slice(0, 6)));
-
-        if (supabaseClient) {
-          try {
-            await supabaseClient.from('patra_gallery').insert([{ image_url: dataUrl }]);
-          } catch (err) {}
-        }
-
-        openGalleryModal();
-        showToast('Foto berhasil ditambahkan ke galeri!');
-      };
-      reader.readAsDataURL(file);
-    }
-
+    // ================= CART & MERCH =================
     function updateCartBadge() {
       const badge = document.getElementById('cart-badge');
       const total = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -820,26 +1164,12 @@
       else cart.push({ id, qty: 1 });
       localStorage.setItem('patra_cart', JSON.stringify(cart));
       updateCartBadge();
-      showToast('Ditambahkan ke keranjang!');
-    }
-
-    function openMerchModal() {
-      const itemsHtml = merchItems.map(m => `
-        <div class="p-3.5 rounded-2xl bg-trail-bg flex items-center justify-between gap-3">
-          <div>
-            <div class="font-bold text-trail-ink text-sm">${m.name}</div>
-            <div class="text-xs text-trail-muted">${m.desc}</div>
-            <div class="text-xs font-extrabold text-trail-terracotta mt-1">Rp ${m.price.toLocaleString('id-ID')}</div>
-          </div>
-          <button onclick="addToCart('${m.id}')" class="shrink-0 px-3.5 py-2 rounded-full bg-trail-forest hover:bg-trail-terracotta text-white text-xs font-bold transition">+ Keranjang</button>
-        </div>
-      `).join('');
-      openModal('PATRA Official Merchandise', `${itemsHtml}<button onclick="openCartModal()" class="w-full py-3 rounded-full bg-trail-terracotta text-white text-xs font-bold mt-2">Lihat Keranjang & Checkout</button>`);
+      showToast('Merchandise ditambahkan ke keranjang!');
     }
 
     function openCartModal() {
       if (cart.length === 0) {
-        openModal('Keranjang Belanja', `<p>Keranjang masih kosong.</p><button onclick="openMerchModal()" class="px-4 py-2 rounded-full bg-trail-terracotta text-white text-xs font-bold">Lihat Katalog Merch</button>`);
+        openModal('Keranjang Belanja', `<p>Keranjang masih kosong. Silakan pilih merchandise PATRA di halaman utama.</p>`);
         return;
       }
       let total = 0;
@@ -847,14 +1177,25 @@
         const item = merchItems.find(m => m.id === c.id);
         const sub = item.price * c.qty;
         total += sub;
-        return `<div class="flex justify-between text-xs py-1.5 border-b border-trail-line"><span>${item.name} (x${c.qty})</span><span class="font-bold">Rp ${sub.toLocaleString('id-ID')}</span></div>`;
+        return `<div class="flex justify-between text-xs py-2 border-b border-trail-line"><span>${item.name} (x${c.qty})</span><span class="font-bold">Rp ${sub.toLocaleString('id-ID')}</span></div>`;
       }).join('');
 
-      openModal('Checkout Merchandise', `
+      openModal('Checkout Merchandise PATRA', `
         <div>${lines}</div>
         <div class="flex justify-between font-extrabold text-trail-ink pt-2"><span>Total</span><span>Rp ${total.toLocaleString('id-ID')}</span></div>
-        <button onclick="checkoutWA(${total})" class="w-full py-3 rounded-full bg-trail-terracotta text-white text-xs font-bold">Pesan via WhatsApp →</button>
+        <div class="flex gap-2 pt-2">
+          <button onclick="clearCart()" class="px-4 py-3 rounded-full border border-trail-line text-xs font-bold text-trail-muted">Kosongkan</button>
+          <button onclick="checkoutWA(${total})" class="flex-1 py-3 rounded-full bg-trail-terracotta text-white text-xs font-bold">Pesan via WhatsApp →</button>
+        </div>
       `);
+    }
+
+    function clearCart() {
+      cart = [];
+      localStorage.removeItem('patra_cart');
+      updateCartBadge();
+      closeModal();
+      showToast('Keranjang dikosongkan.');
     }
 
     function checkoutWA(total) {
@@ -862,63 +1203,40 @@
         const item = merchItems.find(m => m.id === c.id);
         return `- ${item.name} x${c.qty}`;
       }).join('\n');
-      const msg = encodeURIComponent(`Halo Admin PATRA (Gradak Saja!), saya ingin pesan merchandise:\n${summary}\nTotal: Rp ${total.toLocaleString('id-ID')}`);
+      const msg = encodeURIComponent(`Halo Admin PATRA (Pasuruan Trail Run - Gradak Saja!), saya ingin pesan merchandise:\n${summary}\nTotal: Rp ${total.toLocaleString('id-ID')}`);
       window.open(`https://wa.me/${ADMIN_WA}?text=${msg}`, '_blank');
     }
 
-    async function addCustomEvent() {
-      const month = (document.getElementById('admin-ev-month').value || 'JAN').toUpperCase();
-      const day = document.getElementById('admin-ev-day').value || '18';
-      const title = document.getElementById('admin-ev-title').value;
-      const loc = document.getElementById('admin-ev-loc').value;
-      const desc = document.getElementById('admin-ev-desc').value || 'Agenda lari bersama anggota PATRA.';
-
-      if (!title || !loc) return showToast('Lengkapi judul dan lokasi!');
-
-      const newEv = {
-        month,
-        day,
-        title,
-        location: loc,
-        desc,
-        img: 'https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=800&q=85'
-      };
-
-      eventsList.unshift(newEv);
-      localStorage.setItem('patra_events', JSON.stringify(eventsList));
-      renderEvents();
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from('patra_events').insert([{
-            month,
-            day,
-            title,
-            location: loc,
-            description: desc,
-            image_url: newEv.img
-          }]);
-        } catch (err) {}
-      }
-
-      showToast('Agenda baru berhasil dipublikasikan!');
-      switchView('home');
+    function updateStatWidget(val, label, sub) {
+      document.getElementById('stat-value').textContent = val;
+      document.getElementById('stat-label').textContent = label;
+      document.getElementById('stat-sub').textContent = sub;
     }
 
-    function resetLocalData() {
-      localStorage.removeItem('patra_cart');
-      localStorage.removeItem('patra_photos');
-      localStorage.removeItem('patra_events');
-      cart = [];
-      customPhotos = [];
-      eventsList = [...defaultEvents];
-      updateCartBadge();
-      renderEvents();
-      showToast('Cache lokal berhasil direset.');
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
     }
 
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    // ================= INITIALIZATION =================
+    renderTrails();
     renderEvents();
+    renderMerch();
+    renderDocs();
     updateCartBadge();
+    checkGoogleSession();
     syncFromSupabase();
   </script>
 </body>
